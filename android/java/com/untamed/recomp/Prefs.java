@@ -1,0 +1,267 @@
+package com.untamed.recomp;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.database.Cursor;
+import android.net.Uri;
+import android.os.ParcelFileDescriptor;
+import android.provider.OpenableColumns;
+import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/** What the app remembers: the player's disc image, how far the setup is, and the settings. */
+final class Prefs {
+    static final String SMOOTH_EDGES = "smoothEdges";
+    static final String FRAME_RATE = "frameRate";
+    static final String SAVE_MEMORY = "saveMemory";
+    static final String VIBRATION = "vibration";
+    static final String VOLUME = "volume";
+    static final int REPORT_SECONDS = 10;
+    static final String SHARP = "sharp";
+    static final String FAST = "fast";
+    static final String UPSCALE = "upscale";
+    static final String VIVID = "vivid";
+
+    /** How much is drawn: the console's 1280x720, twice as many pixels, four times as many. */
+    static final int[] DETAILS = {1, 2, 4};
+    private static final String DETAIL = "detail";
+
+    /** The choices for the most frames per second. */
+    static final int[] LIMITS = {30, 40, 60, 120};
+    private static final String LIMIT = "limit";
+    private static final String DRIVER = "driver";
+
+    private static final String DISC = "disc";
+    private static final String DISC_NAME = "discName";
+    private static final String READY = "ready";
+
+    private final Context context;
+    private final SharedPreferences store;
+
+    Prefs(Context context) {
+        this.context = context;
+        store = context.getSharedPreferences("untamed", Context.MODE_PRIVATE);
+    }
+
+    /** The checked disc image as a content URI or a path, or null. */
+    String disc() {
+        return store.getString(DISC, null);
+    }
+
+    String discName() {
+        return store.getString(DISC_NAME, "");
+    }
+
+    void setDisc(String disc, String name) {
+        store.edit().putString(DISC, disc).putString(DISC_NAME, name).apply();
+    }
+
+    /** True once the player has been through the whole setup. */
+    boolean isReady() {
+        return disc() != null && store.getBoolean(READY, false);
+    }
+
+    void setReady(boolean ready) {
+        store.edit().putBoolean(READY, ready).apply();
+    }
+
+    boolean isOn(String key) {
+        return store.getBoolean(key, key.equals(VIBRATION) || key.equals(SAVE_MEMORY) || key.equals(FAST) || key.equals(UPSCALE));
+    }
+
+    void setOn(String key, boolean on) {
+        store.edit().putBoolean(key, on).apply();
+    }
+
+    /** Percent, from 0 to 100. */
+    int volume() {
+        return store.getInt(VOLUME, 100);
+    }
+
+    void setVolume(int percent) {
+        store.edit().putInt(VOLUME, percent).apply();
+    }
+
+    int detail() {
+        return store.getInt(DETAIL, 1);
+    }
+
+    void setDetail(int times) {
+        store.edit().putInt(DETAIL, times).apply();
+    }
+
+    /** The id of the graphics driver, empty for the phone's own. */
+    String driver() {
+        return store.getString(DRIVER, Drivers.SYSTEM);
+    }
+
+    void setDriver(String id) {
+        store.edit().putString(DRIVER, id).commit();
+    }
+
+    /** The most frames per second to draw. */
+    int limit() {
+        return store.getInt(LIMIT, 60);
+    }
+
+    void setLimit(int frames) {
+        store.edit().putInt(LIMIT, frames).apply();
+    }
+
+    /** The settings as options of the game program. */
+    List<String> arguments() {
+        List<String> list = new ArrayList<>();
+        list.add("--title.game_root=" + disc());
+        list.add("--gpu.xenos.swap_post_effect=" + (isOn(SMOOTH_EDGES) ? "fxaa" : "none"));
+        list.add("--gpu.vulkan.pipeline_limit=" + (isOn(SAVE_MEMORY) ? 600 : 0));
+        list.add("--hid.vibration=" + isOn(VIBRATION));
+        list.add(String.format(Locale.ROOT, "--apu.gain=%.2f", volume() / 100f));
+        // A controller that connects later is still player one.
+        list.add("--hid.shared_pads=true");
+        // What makes it fast on a phone. The engine has all of it off, as PC graphics cards need none of it.
+        if (isOn(FAST)) {
+            list.add("--gpu.vulkan.hoist_uploads=1");
+            list.add("--gpu.vulkan.merge_passes=1");
+            list.add("--gpu.vulkan.trim_passes=1");
+            list.add("--gpu.vulkan.resolve_to_texture=true");
+            list.add("--gpu.vulkan.specialize_textures=true");
+            list.add("--gpu.vulkan.fast_pixel_math=true");
+            list.add("--gpu.vulkan.clear_without_msaa=1");
+            list.add("--gpu.vulkan.submission_thread=true");
+            list.add("--gpu.xenos.skip_transfers=2");
+            list.add("--gpu.xenos.msaa_off=" + (isOn(SHARP) ? 0 : 1));
+            list.add("--gpu.vulkan.coverage_as_cut=" + !isOn(SHARP));
+            // The console's memory in one piece, and no geometry shaders: the same picture, a little faster.
+            list.add("--gpu.vulkan.memory_as_texels=true");
+            list.add("--gpu.vulkan.force_convert_quad_lists_to_triangle_lists=true");
+            list.add("--gpu.vulkan.force_expand_point_sprites_in_vs=true");
+            list.add("--gpu.vulkan.force_expand_rectangle_lists_in_vs=true");
+        }
+        list.add("--gpu.xenos.present_upscale=" + (isOn(UPSCALE) || isOn(VIVID)));
+        // Sharpening on top made every picture score worse (scripts/score.py).
+        list.add("--gpu.xenos.present_sharpness=0");
+        list.add("--gpu.xenos.present_vividness=" + (isOn(VIVID) ? "0.6" : "0"));
+        // Twice the lines look better than twice the columns: 83 against 77 of 100 (scripts/score.py).
+        list.add("--gpu.resolution_scale_x=" + (detail() >= 4 ? 2 : 1));
+        list.add("--gpu.resolution_scale_y=" + (detail() >= 2 ? 2 : 1));
+        File driver = Drivers.library(context, driver());
+        if (driver != null) {
+            list.add("--gpu.vulkan.driver_file=" + driver.getPath());
+        }
+        // Ten seconds between the lines of the game log that say what a frame costs.
+        list.add("--gpu.vulkan.work_report_seconds=" + REPORT_SECONDS);
+        list.add("--log.flush=true");
+        return list;
+    }
+
+    /** True the first time only, for a question that is not to be asked again. */
+    boolean mayAskOnce(String question) {
+        boolean first = !store.getBoolean("asked " + question, false);
+        store.edit().putBoolean("asked " + question, true).apply();
+        return first;
+    }
+
+    /** Opens a disc image to read it. */
+    static ParcelFileDescriptor open(Context context, String disc) throws IOException {
+        if (!disc.startsWith("content:")) {
+            return ParcelFileDescriptor.open(new File(disc), ParcelFileDescriptor.MODE_READ_ONLY);
+        }
+        try {
+            ParcelFileDescriptor file = context.getContentResolver().openFileDescriptor(Uri.parse(disc), "r");
+            if (file == null) {
+                throw new IOException("the provider gave no file");
+            }
+            return file;
+        } catch (SecurityException e) {
+            throw new IOException(e);
+        }
+    }
+
+    /** False when the file was moved, deleted or is on a card that is not there. */
+    boolean canOpenDisc() {
+        try (ParcelFileDescriptor file = open(context, disc())) {
+            return file.getStatSize() != 0;
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
+    static String nameOf(Context context, String disc) {
+        if (disc.startsWith("content:")) {
+            try (Cursor row = context.getContentResolver().query(Uri.parse(disc),
+                    new String[] {OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+                if (row != null && row.moveToFirst() && !row.isNull(0)) {
+                    return row.getString(0);
+                }
+            } catch (RuntimeException e) {
+                return "your file";
+            }
+            return "your file";
+        }
+        return new File(disc).getName();
+    }
+
+    /** An image that was copied into the app's own folder, which needs no picker. Null when there is none. */
+    static String findCopied(Context context) {
+        File folder = context.getExternalFilesDir(null);
+        File[] files = folder == null ? null : folder.listFiles();
+        if (files != null) {
+            for (File file : files) {
+                if (file.getName().toLowerCase(Locale.ROOT).endsWith(".iso") && file.canRead()) {
+                    return file.getPath();
+                }
+            }
+        }
+        return null;
+    }
+
+    static File wallpaper(Context context) {
+        return new File(context.getFilesDir(), "wallpaper.png");
+    }
+
+    /** The whole file, or null. */
+    static byte[] readAll(File file) {
+        try {
+            return java.nio.file.Files.readAllBytes(file.toPath());
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
+    /** Keeps the pictures of the player's disc that the screens show. A disc without them is as good. */
+    static void keepPictures(Context context, Disc disc) {
+        try {
+            keep(wallpaper(context), disc.wallpaper());
+        } catch (IOException e) {
+            android.util.Log.w("untamed", "no pictures", e);
+        }
+    }
+
+    private static void keep(File file, byte[] data) throws IOException {
+        if (data != null) {
+            java.nio.file.Files.write(file.toPath(), data);
+        }
+    }
+
+    /** The log of the last run, or null. */
+    static File lastLog(Context context) {
+        File[] files = new File(context.getExternalFilesDir(null), "untamed/logs").listFiles();
+        File last = null;
+        if (files != null) {
+            for (File file : files) {
+                if (file.getName().endsWith(".log") && (last == null || file.lastModified() > last.lastModified())) {
+                    last = file;
+                }
+            }
+        }
+        return last;
+    }
+
+    /** There while a game runs, and left behind by one that did not end properly. */
+    static File runMark(Context context) {
+        return new File(context.getFilesDir(), "running");
+    }
+}
