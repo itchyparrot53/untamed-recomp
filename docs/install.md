@@ -1,0 +1,41 @@
+# Installing
+
+## Get the app
+
+1. On your device, open the [newest release](https://github.com/itchyparrot53/untamed-recomp/releases/latest) and get `Untamed.apk`. You can also copy it over from a computer.
+2. Open the file. The first time, Android says that it may not install apps from there. Press **Settings**, switch on **Allow from this source**, and go back.
+3. Press **Install**. If Play Protect says that it doesn't know the app, press **More details**, then **Install anyway**.
+
+## Get your disc ready
+
+You need an `.iso` file made from **your own** disc. The right one is listed by disc databases as *MX vs. ATV Untamed (World)*. The app checks the file and tells you when it is another version.
+
+Copy it to **Downloads** or to the memory card. If it is packed, as a `.zip` or `.7z`, unpack it first. We can't help you find game files, so please don't ask.
+
+## Set it up
+
+1. Open the app and press **Set up the game**.
+2. Choose your `.iso`. The app checks it in a few seconds.
+3. Press **Build the game**. An AYN Thor needs about 2 minutes and gets warm. You can do something else meanwhile.
+4. Press any button on your controller, so you know that it works.
+5. Press **Play**.
+
+Keep the `.iso` where it is. The game plays from it.
+
+## Update
+
+Install the new version over the old one. Your saves and settings stay. Sometimes the app asks to build the game again, which takes as long as the first time.
+
+**Uninstalling deletes your saves.** So never uninstall to update.
+
+## If something goes wrong
+
+| What you see | What to do |
+|---|---|
+| "App not installed" | You have a version with another signature, for example one you built yourself. Android can't update from one to the other. |
+| Your disc is another release | Only the World version works. |
+| The build stops | Press **Go on building**. Close other apps if it happens again, because it needs memory. |
+| A black screen after changing **Detail** | Wait. It prepares graphics for a minute or two, once. |
+| Wrong colours or missing things | In **Settings**, switch off **Fast graphics**. Then try another **Graphics driver**. |
+
+Still stuck? **Game log** in the app shows what happened and can share it. Read it first, because it names your disc's file. Then [open an issue](https://github.com/itchyparrot53/untamed-recomp/issues/new/choose).

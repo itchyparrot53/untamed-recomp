@@ -1,0 +1,23 @@
+name: I tried it on my device
+description: Tell us how it runs, good or bad
+labels: [device]
+body:
+  - type: input
+    id: device
+    attributes:
+      label: Which device?
+      placeholder: AYN Odin 2, Android 13, 12 GB
+    validations:
+      required: true
+  - type: dropdown
+    id: how
+    attributes:
+      label: How did it go?
+      options: [Plays well, Plays with problems, Starts but can't be played, Doesn't start, The game couldn't be built]
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Tell us more
+      description: How long did the build take? How many frames per second in free ride? Which driver? What did you play?

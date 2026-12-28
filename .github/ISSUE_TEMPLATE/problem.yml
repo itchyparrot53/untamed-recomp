@@ -1,0 +1,30 @@
+name: Something isn't working
+description: Tell us what went wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what did you see or hear instead?
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Which device?
+      description: The app shows it at the bottom left of its main screen, with the version at the right
+      placeholder: AYN Thor, Android 13, 16 GB, version 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: driver
+    attributes:
+      label: Graphics driver and Detail
+      description: What is chosen in the app?
+      placeholder: The phone's own driver, Detail 1
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else?
+      description: A picture helps, and so does the game log. Issues are public, so read the log first. It names your disc's file. Please don't share or ask for game files.
