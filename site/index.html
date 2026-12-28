@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The disc check reads a file of yours, so this page isn't allowed to connect to anything. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Untamed Recompiled: MX vs. ATV Untamed on Android</title>
+<meta name="description" content="Play MX vs. ATV Untamed on your Android handheld, built on the device from your own Xbox 360 disc. Free and open source. Not an emulator.">
+<meta name="theme-color" content="#0e0d0d">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Untamed Recompiled">
+<meta property="og:description" content="Your disc. Your handheld. No emulator. MX vs. ATV Untamed as a real Android program.">
+<meta property="og:url" content="https://itchyparrot53.github.io/untamed-recomp/">
+<meta property="og:image" content="https://itchyparrot53.github.io/untamed-recomp/assets/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Untamed Recompiled. A truck jumps over a desert at sunset.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://itchyparrot53.github.io/untamed-recomp/">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/saira-heavy.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top wrap">
+  <a class="brand" href="./"><img src="assets/icon.svg" width="42" height="42" alt=""><span>Untamed <i>Recompiled</i></span></a>
+  <nav aria-label="Main">
+    <a class="wideOnly" href="#check">Check your disc</a>
+    <a class="wideOnly" href="#what">What it does</a>
+    <a class="wideOnly" href="#questions">Questions</a>
+    <a href="https://github.com/itchyparrot53/untamed-recomp">GitHub</a>
+    <a class="btn small" href="#download">Download</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap words">
+      <h1>Your disc. Your&nbsp;handheld. No&nbsp;emulator.</h1>
+      <p class="lede">MX vs. ATV Untamed, the 2007 Xbox 360 game, as a real Android program. The app builds it on your device, from your own disc.</p>
+      <p class="actions"><a class="btn main big" href="https://github.com/itchyparrot53/untamed-recomp/releases/latest/download/Untamed.apk">Download for Android</a></p>
+      <p class="under">Free, for Android 13 or newer. <a href="#download">See what you need</a></p>
+    </div>
+    <div class="scene" id="scene">
+      <div class="hills far"></div>
+      <div class="hills mid"></div>
+      <canvas id="dirt" aria-hidden="true"></canvas>
+      <div class="ride" id="ride"><img id="vehicle" src="assets/vehicles/trophy.svg" width="528" height="244" alt="A truck jumping over a desert at sunset"></div>
+      <div class="hills near"></div>
+      <button class="btn small" type="button" id="next">Next vehicle</button>
+    </div>
+  </section>
+
+  <section class="check wrap" id="check">
+    <div class="checkWords">
+      <h2>Is it the right disc?</h2>
+      <p>Only one release of the game works. Check your <code>.iso</code> here before you copy all 7 GB of it.</p>
+      <p>Nothing is uploaded. Your browser reads a few small parts of the file, where it is.</p>
+    </div>
+    <div class="drop" id="drop">
+      <div class="face" id="face" aria-hidden="true"></div>
+      <p class="verdict" id="verdict" role="status">Choose your disc file, or drop it here.</p>
+      <p class="more" id="verdictMore">It takes a second or two.</p>
+      <input class="hidden" type="file" id="file" accept=".iso,application/x-iso9660-image,application/octet-stream" aria-label="Your disc file">
+      <button class="btn go" type="button" id="choose">Choose the file</button>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Built once, in about two minutes</h2>
+      <ol class="steps">
+        <li><h3>Copy your disc</h3><p>Put the <code>.iso</code> in Downloads, or on the memory card.</p></li>
+        <li><h3>Build the game</h3><p>The app turns the game&rsquo;s program into C++, then into a program for your device. It has its own compiler inside.</p></li>
+        <li><h3>Press Play</h3><p>From now on it just starts. The disc file stays where it is, and is only ever read.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="wrap what" id="what">
+    <div class="feature">
+      <div>
+        <h2>It tells you what to do next</h2>
+        <p>Four steps, with one big button in each. It checks your disc before it starts, and says what is wrong if it can&rsquo;t use it.</p>
+        <p>Everything works from the controller, so you can stay on the sofa.</p>
+      </div>
+      <img src="assets/shots/setup.webp" width="1600" height="900" alt="Step 1 of 4: Pick your disc image, with a large red button that says Choose the file." loading="lazy">
+    </div>
+    <div class="feature flip">
+      <div>
+        <h2>Sharper, or cooler</h2>
+        <p>Draw 2 or 4 times the pixels the console did. Or hold it at 30 or 40 frames a second, and keep the device cool and the battery full for longer.</p>
+        <p>Use your device&rsquo;s own graphics driver, or get a Turnip one in one press.</p>
+      </div>
+      <img src="assets/shots/settings.webp" width="1600" height="900" alt="The settings: most frames per second, from 30 to 120, detail at 1, 2 or 4, and a switch for cleaner edges." loading="lazy">
+    </div>
+    <div class="feature">
+      <div>
+        <h2>The cheats, without the codes</h2>
+        <p>The monster truck, Fox gear, 58 graphics kits and 18 handlebars are switches on the main screen. No typing.</p>
+        <p>The game can&rsquo;t take them back, so the app copies your save first.</p>
+      </div>
+      <img src="assets/shots/main.webp" width="1600" height="900" alt="The main screen: a large Play button, your disc, controls, saves and settings, and four cheat switches." loading="lazy">
+    </div>
+  </section>
+
+  <section class="run" aria-labelledby="runTitle">
+    <div class="wrap">
+      <h2 id="runTitle">How well does it run?</h2>
+      <p class="intro">Measured on the one device it has been tried on: an AYN Thor, with a Snapdragon 8 Gen 2 and 16 GB.</p>
+      <dl class="speeds">
+        <div><dt>Menus</dt><dd><b>60</b> frames a second</dd></div>
+        <div><dt>Free ride</dt><dd><b>35&ndash;60</b> depending on the place</dd></div>
+        <div><dt>Detail at 2</dt><dd><b>24</b> or so, and clearly sharper</dd></div>
+      </dl>
+      <p class="intro">It&rsquo;s an early version. <b>Not tried on a device yet:</b> a whole race, career, long sessions, split screen and system link. The first start, and each new track, may stutter once.</p>
+    </div>
+  </section>
+
+  <section class="wrap facts" aria-labelledby="factsTitle">
+    <h2 id="factsTitle">What it won&rsquo;t do</h2>
+    <dl>
+      <div><dt>Hand you a game</dt><dd>There is none in the app, or anywhere in the source. You need your own disc.</dd></div>
+      <div><dt>Follow you around</dt><dd>No account and no tracking. It goes online only when you ask it to get a driver.</dd></div>
+      <div><dt>Touch your disc file</dt><dd>It&rsquo;s read, never changed.</dd></div>
+      <div><dt>Forget your progress</dt><dd>Updates keep your saves. Only uninstalling deletes them.</dd></div>
+      <div><dt>Hide how it&rsquo;s made</dt><dd>GitHub builds every download from the public code. <a href="https://github.com/itchyparrot53/untamed-recomp/blob/main/docs/how-it-works.md">See how it works</a></dd></div>
+      <div><dt>Fill your storage</dt><dd>The app is 47 MB. While it builds, it needs about 1.5 GB more.</dd></div>
+    </dl>
+  </section>
+
+  <section class="download" id="download">
+    <div class="wrap">
+      <h2>Download</h2>
+      <div class="get">
+        <div>
+          <h3>What you need</h3>
+          <ul class="needs">
+            <li><b>A device</b> with Android 13 or newer, and a Snapdragon with Adreno 7xx graphics</li>
+            <li><b>A controller,</b> built in or Bluetooth. There are no touch controls</li>
+            <li><b>Your own disc,</b> <i>MX vs. ATV Untamed (World)</i>, as an <code>.iso</code> of about 7.3 GB</li>
+          </ul>
+          <a class="btn main big" href="https://github.com/itchyparrot53/untamed-recomp/releases/latest/download/Untamed.apk">Download for Android</a>
+          <p class="where" id="where">One file, <code>Untamed.apk</code>.</p>
+        </div>
+        <div>
+          <h3>The first time</h3>
+          <p>Android will ask you to confirm, because the app isn&rsquo;t from the Play Store.</p>
+          <ol>
+            <li>Open the file you downloaded.</li>
+            <li>If Android says it can&rsquo;t install apps from there, press <b>Settings</b>, switch on <b>Allow from this source</b>, and go back.</li>
+            <li>Press <b>Install</b>. If Play Protect doesn&rsquo;t know the app, press <b>More details</b>, then <b>Install anyway</b>.</li>
+          </ol>
+        </div>
+      </div>
+      <p class="links"><a href="https://github.com/itchyparrot53/untamed-recomp/blob/main/docs/install.md">Full installing guide</a> <a href="https://github.com/itchyparrot53/untamed-recomp/releases/latest">All files and checksums</a> <a href="https://github.com/itchyparrot53/untamed-recomp/blob/main/CHANGELOG.md">What&rsquo;s changed</a></p>
+    </div>
+  </section>
+
+  <section class="wrap questions" id="questions">
+    <h2>Questions</h2>
+    <div>
+      <details><summary>Where do I get the game?</summary><p>From your own Xbox 360 disc. We can&rsquo;t help you find game files, so please don&rsquo;t ask.</p></details>
+      <details><summary>Is it really not an emulator?</summary><p>An emulator reads the console&rsquo;s program while you play, and acts it out. Here, that program is translated once, compiled for your device, and then runs by itself. The console&rsquo;s system and graphics are still done by <a href="https://github.com/rexglue/rexglue-sdk">ReXGlue</a>, which grew out of the emulator <a href="https://xenia.jp">Xenia</a>.</p></details>
+      <details><summary>Will it run on my phone?</summary><p>It may, if it has Android 13 and a Snapdragon with Adreno 7xx graphics. Only an AYN Thor has been tried. If you try another, <a href="https://github.com/itchyparrot53/untamed-recomp/issues/new/choose">say how it went</a>.</p></details>
+      <details><summary>Does it get hot?</summary><p>Yes, on long rides. Choose 30 or 40 frames a second in the settings. It helps more than anything else.</p></details>
+      <details><summary>Does another release of the game work?</summary><p>No. The app checks for the World version, because it is made for that exact program. <a href="#check">Check yours above.</a></p></details>
+      <details><summary>How do I update it?</summary><p>Download the new version and install it over the old one. Your saves and settings stay. Sometimes the app asks to build the game again. Don&rsquo;t uninstall first: that deletes your saves.</p></details>
+      <details><summary>Is it free?</summary><p>Yes. Our own code is open source under the MIT licence, with nothing to buy. The parts made by others keep <a href="https://github.com/itchyparrot53/untamed-recomp/blob/main/THIRD_PARTY.md">their own licences</a>.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="bye">
+      <a class="brand" href="./"><img src="assets/icon.svg" width="42" height="42" alt=""><span>Untamed <i>Recompiled</i></span></a>
+      <p>A fan project. It isn&rsquo;t affiliated with or endorsed by THQ Nordic, Rainbow Studios or Microsoft. MX vs. ATV is a trademark of its owner.</p>
+    </div>
+    <nav aria-label="More">
+      <a href="https://github.com/itchyparrot53/untamed-recomp">Source on GitHub</a>
+      <a href="https://github.com/itchyparrot53/untamed-recomp/blob/main/docs/guide.md">User guide</a>
+      <a href="https://github.com/itchyparrot53/untamed-recomp/issues/new/choose">Report a problem or idea</a>
+      <a href="https://github.com/itchyparrot53/untamed-recomp/blob/main/CONTRIBUTING.md">Contributing</a>
+      <a href="https://github.com/itchyparrot53/untamed-recomp/blob/main/LICENSE">Licence: MIT</a>
+    </nav>
+    <p class="fine">This site has no cookies and no tracking.</p>
+  </div>
+</footer>
+</body>
+</html>
