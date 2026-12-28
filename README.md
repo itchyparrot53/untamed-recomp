@@ -4,6 +4,7 @@
 
 ![Status](https://img.shields.io/badge/status-early%20version-c4161c?style=for-the-badge&labelColor=1d1d1e)
 ![CI](https://img.shields.io/github/actions/workflow/status/itchyparrot53/untamed-recomp/ci.yml?branch=main&style=for-the-badge&label=CI&color=c4161c&labelColor=1d1d1e)
+![Downloads](https://img.shields.io/github/downloads/itchyparrot53/untamed-recomp/Untamed.apk?displayAssetName=false&style=for-the-badge&label=Downloads&color=c4161c&labelColor=1d1d1e)
 ![Stars](https://img.shields.io/github/stars/itchyparrot53/untamed-recomp?style=for-the-badge&color=c4161c&labelColor=1d1d1e)
 ![Runs on Android 13 or newer](https://img.shields.io/badge/Android-13%2B-c4161c?style=for-the-badge&labelColor=1d1d1e&logo=android&logoColor=f0cf7c)
 ![Licence](https://img.shields.io/badge/Licence-MIT-c4161c?style=for-the-badge&labelColor=1d1d1e)
@@ -68,6 +69,13 @@ about 2 minutes on an AYN Thor, and happens once.
 <div align="center">
   <img src="docs/images/main.webp" alt="The main screen: a large Play button, the disc, controls, saves and settings, four cheat switches, and a truck jumping over a desert" width="100%" />
 </div>
+
+## From rough to crisp
+
+The first version looked rough on a handheld: soft, jagged, and with leaves and
+fences missing. Now the scenery is all there, edges are cleaner, and the game can
+be drawn with 2 or 4 times the console's pixels.
+**[How we did it, and what we measured](docs/picture.md)**
 
 <details>
 <summary><strong>More screenshots</strong></summary>
@@ -169,7 +177,7 @@ in [docs/releasing.md](docs/releasing.md).
 ---
 
 **Help:** [Installing](docs/install.md) · [User guide](docs/guide.md) ·
-**Bugs and ideas:** [Issues](https://github.com/itchyparrot53/untamed-recomp/issues/new/choose) ·
+[Picture quality](docs/picture.md) · **Bugs and ideas:** [Issues](https://github.com/itchyparrot53/untamed-recomp/issues/new/choose) ·
 **Security:** [SECURITY.md](SECURITY.md) · **Contributing:**
 [CONTRIBUTING.md](CONTRIBUTING.md) · **Changes:** [CHANGELOG.md](CHANGELOG.md) ·
 **AI:** [docs/ai.md](docs/ai.md)
