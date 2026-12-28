@@ -8,7 +8,7 @@
 ![Runs on Android 13 or newer](https://img.shields.io/badge/Android-13%2B-c4161c?style=for-the-badge&labelColor=1d1d1e&logo=android&logoColor=f0cf7c)
 ![Licence](https://img.shields.io/badge/Licence-MIT-c4161c?style=for-the-badge&labelColor=1d1d1e)
 
-**[Download](#download)** · **[Quick start](#quick-start)** ·
+**[Website](https://itchyparrot53.github.io/untamed-recomp/)** · **[Download](#download)** · **[Quick start](#quick-start)** ·
 **[User guide](docs/guide.md)** · **[How it works](docs/how-it-works.md)**
 
 </div>
@@ -171,10 +171,10 @@ in [docs/releasing.md](docs/releasing.md).
 **Help:** [Installing](docs/install.md) · [User guide](docs/guide.md) ·
 **Bugs and ideas:** [Issues](https://github.com/itchyparrot53/untamed-recomp/issues/new/choose) ·
 **Security:** [SECURITY.md](SECURITY.md) · **Contributing:**
-[CONTRIBUTING.md](CONTRIBUTING.md) · **Changes:** [CHANGELOG.md](CHANGELOG.md)
+[CONTRIBUTING.md](CONTRIBUTING.md) · **Changes:** [CHANGELOG.md](CHANGELOG.md) ·
+**AI:** [docs/ai.md](docs/ai.md)
 
-Built with **Opus 5.6** in Claude Code. An early version, tried on one device. If
-you try it on another,
+An early version, tried on one device. If you try it on another,
 [tell me how it went](https://github.com/itchyparrot53/untamed-recomp/issues/new/choose).
 
 ## Licence
