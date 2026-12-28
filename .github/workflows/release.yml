@@ -1,0 +1,99 @@
+# Builds the app, signs it and publishes it.
+#
+# Pushing a tag such as v1.0.0 puts it on the Releases page, but only if every check and the build passed.
+# Starting it by hand from the Actions tab is a rehearsal: the finished app is attached to that run, and nothing
+# is published. docs/releasing.md has the steps.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    name: Version and notes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: The tag, version and changelog agree
+        if: github.ref_type == 'tag'
+        run: python3 scripts/release.py check "$GITHUB_REF_NAME"
+      - name: Write the notes
+        run: |
+          mkdir words
+          python3 scripts/release.py notes > words/notes.md
+      - uses: actions/upload-artifact@v7
+        with:
+          name: words
+          path: words
+          retention-days: 7
+
+  build:
+    name: Build
+    needs: prepare
+    uses: ./.github/workflows/ci.yml
+
+  # The only place that sees the signing key. It runs nothing that the build made.
+  sign:
+    name: Sign
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: release
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: app-unsigned
+          path: app
+      - name: Sign and check
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: bash scripts/sign.sh app/untamed-unsigned.apk dist/Untamed.apk
+      - name: Add the licences and checksums
+        run: |
+          mv app/licences.txt dist/THIRD-PARTY-LICENSES.txt
+          cd dist
+          sha256sum -- * > ../SHA256SUMS.txt
+          mv ../SHA256SUMS.txt .
+      - uses: actions/upload-artifact@v7
+        with:
+          name: download
+          path: dist
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: sign
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: download
+          path: dist
+      - uses: actions/download-artifact@v8
+        with:
+          name: words
+          path: words
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cd dist
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Untamed Recompiled ${GITHUB_REF_NAME#v}" --notes-file ../words/notes.md -- *

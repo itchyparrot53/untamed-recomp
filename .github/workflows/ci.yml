@@ -1,0 +1,103 @@
+# Builds the whole app on a clean computer, for every change.
+#
+# No disc and no game file is involved, here or anywhere on GitHub. The app has none of the game in it, so its
+# build uses empty stand-ins in place of the game's functions. See docs/how-it-works.md.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  files:
+    name: No game files
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Nothing here that must not be public
+        run: python3 scripts/check-public.py
+      - name: The version has its release notes
+        run: python3 scripts/release.py notes
+
+  # The C++ compiler that the app carries, to build the game on the device. It takes an hour or two, so it is
+  # kept, and made again only when its recipe changes or GitHub has thrown it away.
+  compiler:
+    name: The compiler inside the app
+    needs: files
+    runs-on: windows-2025
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Look for the one made before
+        id: kept
+        uses: actions/cache@v6
+        with:
+          path: |
+            tools/llvm/arm64-v8a/bin/llvm
+            tools/llvm/arm64-v8a/lib/clang
+            tools/llvm/src/llvm/LICENSE.TXT
+          key: compiler-${{ hashFiles('scripts/build-toolchain.ps1', 'scripts/setup-android.ps1') }}
+      - name: Get the Android tools
+        if: steps.kept.outputs.cache-hit != 'true'
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup-android.ps1
+      - name: Build it
+        if: steps.kept.outputs.cache-hit != 'true'
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-toolchain.ps1 -Jobs %NUMBER_OF_PROCESSORS%
+
+  app:
+    name: The app
+    needs: compiler
+    runs-on: windows-2025
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Take the compiler
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            tools/llvm/arm64-v8a/bin/llvm
+            tools/llvm/arm64-v8a/lib/clang
+            tools/llvm/src/llvm/LICENSE.TXT
+          key: compiler-${{ hashFiles('scripts/build-toolchain.ps1', 'scripts/setup-android.ps1') }}
+          fail-on-cache-miss: true
+      - name: Get the engine and the Android tools
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup.ps1
+      # It stops by itself if any of the game's code would get into the app.
+      - name: Build
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-all.ps1 -Unsigned -Jobs %NUMBER_OF_PROCESSORS%
+      - uses: actions/upload-artifact@v7
+        with:
+          name: app-unsigned
+          path: |
+            port/out/untamed-unsigned.apk
+            port/out/licences.txt
+          if-no-files-found: error
+          retention-days: 7
+      - name: Keep the logs of a failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: logs
+          path: logs
+          if-no-files-found: ignore
+          retention-days: 7

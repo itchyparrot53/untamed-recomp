@@ -1,0 +1,12 @@
+# Once a month, suggests updates to the actions that the workflows use.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: "🔼 🐳 "
+    groups:
+      actions:
+        patterns: ["*"]
