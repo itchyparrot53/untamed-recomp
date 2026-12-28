@@ -77,6 +77,11 @@ fences missing. Now the scenery is all there, edges are cleaner, and the game ca
 be drawn with 2 or 4 times the console's pixels.
 **[How we did it, and what we measured](docs/picture.md)**
 
+<div align="center">
+  <a href="docs/picture.md"><img src="docs/images/before-after.webp" width="100%" alt="The same spot in the game, four times: stretched as before, with cleaner edges, at Detail 2 and at Detail 4. The palm leaves and the trees get clearer each time." /></a>
+  <p><sub>The same spot in the game, magnified. The game's artwork belongs to its owners.</sub></p>
+</div>
+
 <details>
 <summary><strong>More screenshots</strong></summary>
 

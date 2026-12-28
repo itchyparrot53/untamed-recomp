@@ -2,6 +2,10 @@
 
 How the game went from its first run on a handheld to how it looks now.
 
+<img src="images/before-after.webp" width="100%" alt="The same spot in the game, four times: stretched as before, with cleaner edges, at Detail 2 and at Detail 4. The palm leaves and the trees get clearer each time." />
+
+The same spot in the game, magnified, taken on a PC with the same engine. The Detail pictures are without Cleaner edges. The game's artwork belongs to its owners.
+
 ## How it looked at first
 
 The first version ran on an AYN Thor at about 12 frames per second, and it looked rough:
