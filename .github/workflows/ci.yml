@@ -28,6 +28,8 @@ jobs:
           persist-credentials: false
       - name: Nothing here that must not be public
         run: python3 scripts/check-public.py
+      - name: The website looks for the same disc as the app
+        run: node scripts/test-site.mjs
       - name: The version has its release notes
         run: python3 scripts/release.py notes
 
