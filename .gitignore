@@ -1,0 +1,13 @@
+# Game data, what is made from it, tools and keys: never commit these
+tools/
+logs/
+port/assets/
+port/generated/
+port/out/
+*.iso
+*.xex
+*.pe
+*.apk
+*.so
+*.keystore
+__pycache__/
