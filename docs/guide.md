@@ -29,6 +29,8 @@ Changes count from the next start of the game.
 | Keep memory low | Lets go of graphics the game has not used for a while. Leave it on unless you have memory to spare. |
 | Fast graphics | Leave it on. Switch it off only if something in the picture is wrong. |
 
+[From rough to crisp](picture.md) explains what Detail and Cleaner edges do.
+
 **Too hot?** Choose 30 or 40 frames per second first. It helps more than anything else.
 
 ## Graphics driver
