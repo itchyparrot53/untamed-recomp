@@ -1,0 +1,187 @@
+<div align="center">
+
+<img src="docs/brand/readme-hero.webp" width="100%" alt="Untamed Recompiled. A truck jumps over a desert at sunset. Your disc. Your handheld. No emulator." />
+
+![Status](https://img.shields.io/badge/status-early%20version-c4161c?style=for-the-badge&labelColor=1d1d1e)
+![CI](https://img.shields.io/github/actions/workflow/status/itchyparrot53/untamed-recomp/ci.yml?branch=main&style=for-the-badge&label=CI&color=c4161c&labelColor=1d1d1e)
+![Stars](https://img.shields.io/github/stars/itchyparrot53/untamed-recomp?style=for-the-badge&color=c4161c&labelColor=1d1d1e)
+![Runs on Android 13 or newer](https://img.shields.io/badge/Android-13%2B-c4161c?style=for-the-badge&labelColor=1d1d1e&logo=android&logoColor=f0cf7c)
+![Licence](https://img.shields.io/badge/Licence-MIT-c4161c?style=for-the-badge&labelColor=1d1d1e)
+
+**[Download](#download)** · **[Quick start](#quick-start)** ·
+**[User guide](docs/guide.md)** · **[How it works](docs/how-it-works.md)**
+
+</div>
+
+## What is Untamed Recompiled?
+
+MX vs. ATV Untamed, the 2007 Xbox 360 game, as a real Android program. You give
+the app your own disc, it builds the game on your device in a few minutes, and
+then you play. It isn't an emulator.
+
+**There is no game in here.** You need your own disc, as an `.iso` file.
+
+<div align="center">
+  <img src="docs/images/tour.webp" width="100%" alt="A short tour of the app: Set up the game, pick your disc image, Build the game, Play, and the settings." />
+  <p><sub>The app, from the first start to Play.</sub></p>
+</div>
+
+## Download
+
+<div align="center">
+  <a href="https://github.com/itchyparrot53/untamed-recomp/releases/latest/download/Untamed.apk"><img src="docs/brand/download-android.webp" width="60%" alt="Download for Android 13 or newer" /></a>
+</div>
+
+| You need | |
+| --- | --- |
+| **A device** | Android 13 or newer, a Snapdragon with Adreno 7xx graphics. Made on an AYN Thor. Others are untested. |
+| **A controller** | Built in or Bluetooth. There are no touch controls. |
+| **Your disc** | *MX vs. ATV Untamed (World)*, as an `.iso` you made. About 7.3 GB. |
+| **Space** | About 1.5 GB more while the game is built. |
+
+**Got a warning?** You probably will, because the app isn't from the Play Store.
+[Here's what to press](docs/install.md).
+
+## Quick start
+
+**1. Copy your disc.** Put the `.iso` in Downloads or on the memory card.
+
+**2. Set up the game.** Choose the file, then press **Build the game**. It takes
+about 2 minutes on an AYN Thor, and happens once.
+
+**3. Press Play.** That's it.
+
+## Why Untamed Recompiled?
+
+- **Native.** The game's own program, translated to C++ and compiled for your
+  device's processor.
+- **Yours.** Built from your disc, on your device. The disc is only ever read.
+- **Self-contained.** The app has its own C++ compiler inside, and is still only
+  47 MB.
+- **Sharper, if you like.** Draw 2 or 4 times the console's pixels.
+- **Cooler, if you like.** Hold it at 30 or 40 frames and save the battery.
+- **Your driver.** Use your device's own, or get a Turnip driver in one press.
+- **Unlockable.** The game's cheat codes, as switches on the main screen.
+- **Private.** No accounts and no tracking. It goes online only when you ask it
+  to get a driver.
+
+<div align="center">
+  <img src="docs/images/main.webp" alt="The main screen: a large Play button, the disc, controls, saves and settings, four cheat switches, and a truck jumping over a desert" width="100%" />
+</div>
+
+<details>
+<summary><strong>More screenshots</strong></summary>
+
+<img src="docs/images/setup.webp" alt="Step 1 of 4: pick your disc image" width="100%" />
+<img src="docs/images/settings.webp" alt="The settings: most frames per second, detail, and cleaner edges" width="100%" />
+
+</details>
+
+---
+
+<details>
+<summary><strong>How well does it run?</strong></summary>
+
+It has been tried on one device, an AYN Thor (Snapdragon 8 Gen 2, 16 GB,
+Android 13).
+
+| | |
+| --- | --- |
+| **Menus** | 60 frames per second |
+| **Free ride** | About 35 to 60, depending on the place |
+| **Detail at 2** | About 24, and it looks clearly better |
+
+Menus and free ride have been played on the device. A whole race with saving has
+been played with the PC build of the same code. **Not tested on a device yet:** a
+whole race, career, long sessions, split screen and system link.
+
+The first start, and each new track, may stutter while graphics are prepared.
+That happens once.
+
+</details>
+
+<details>
+<summary><strong>Settings</strong></summary>
+
+| Setting | What it does |
+| --- | --- |
+| **Most frames per second** | 30, 40, 60 or 120. Fewer keeps the device much cooler. |
+| **Detail** | 1, 2 or 4 times the console's pixels. |
+| **Cleaner edges** | Enlarges the picture along its edges. Costs almost nothing. |
+| **Vivid colours** | A little more contrast and colour than the console had. |
+| **Graphics driver** | Your device's own, or another one. |
+
+The [user guide](docs/guide.md) has the rest.
+
+</details>
+
+<details>
+<summary><strong>Cheats</strong></summary>
+
+| Switch | What you get |
+| --- | --- |
+| **Monster truck** | The Born Free monster truck |
+| **Fox gear** | 22 pieces of Fox Racing rider gear |
+| **Graphics kits** | 58 graphics kits for bikes and quads |
+| **Handlebars** | 18 handlebars for bikes and quads |
+
+They arrive, for free, the next time you open Single Player. **It's for good:**
+the game has no way to take them back. The app keeps a copy of your save from
+before.
+
+</details>
+
+<details>
+<summary><strong>Is it really not an emulator?</strong></summary>
+
+An emulator reads the console's program while you play, and acts it out. Here,
+that program is translated once, compiled for your device, and then runs by
+itself.
+
+What the console's system and graphics chip did still has to be done by
+something. That is [ReXGlue](https://github.com/rexglue/rexglue-sdk), which grew
+out of the emulator [Xenia](https://xenia.jp).
+[How it works](docs/how-it-works.md) explains it all.
+
+</details>
+
+<details id="development">
+<summary><strong>Development</strong></summary>
+
+You need Windows, [Visual Studio](https://visualstudio.microsoft.com) 2022 or
+newer with "C++ Clang tools" and "C++ CMake tools", Git, Python 3.12 and about
+40 GB of space. You don't need the disc.
+
+```powershell
+git clone https://github.com/itchyparrot53/untamed-recomp.git
+cd untamed-recomp
+.\scripts\setup.ps1             # the engine and Android's tools, into tools/
+.\scripts\build-toolchain.ps1   # the compiler inside the app, about half an hour
+.\scripts\build-all.ps1         # the app, in port/out/untamed.apk
+```
+
+A C++ engine, a small Java app around it, and scripts that put them together. How
+it fits is in [docs/how-it-works.md](docs/how-it-works.md), and how to release is
+in [docs/releasing.md](docs/releasing.md).
+
+</details>
+
+---
+
+**Help:** [Installing](docs/install.md) · [User guide](docs/guide.md) ·
+**Bugs and ideas:** [Issues](https://github.com/itchyparrot53/untamed-recomp/issues/new/choose) ·
+**Security:** [SECURITY.md](SECURITY.md) · **Contributing:**
+[CONTRIBUTING.md](CONTRIBUTING.md) · **Changes:** [CHANGELOG.md](CHANGELOG.md)
+
+Built with **Opus 5.6** in Claude Code. An early version, tried on one device. If
+you try it on another,
+[tell me how it went](https://github.com/itchyparrot53/untamed-recomp/issues/new/choose).
+
+## Licence
+
+Our own code is MIT. See [LICENSE](LICENSE). Everything else keeps its own
+licence, listed in [THIRD_PARTY.md](THIRD_PARTY.md). None of this gives any right
+to the game.
+
+This is a fan project. It isn't affiliated with or endorsed by THQ Nordic,
+Rainbow Studios or Microsoft. MX vs. ATV is a trademark of its owner.
