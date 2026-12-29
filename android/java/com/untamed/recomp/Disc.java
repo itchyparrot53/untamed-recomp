@@ -106,6 +106,13 @@ final class Disc {
         return disc;
     }
 
+    /** Whether an image is this game, in whatever state. Reads very little, as a search asks this of every image. */
+    static boolean isThisGame(FileChannel image) throws IOException {
+        Entry xex = open(image).find("default.xex");
+        return xex != null && xex.length <= Integer.MAX_VALUE && xex.length > 0
+                && titleId(new Disc(image).read(xex.offset, Math.min(xex.length, 64 << 10), 64 << 10)) == TITLE_ID;
+    }
+
     /** Reads only the list of files, of an image that was checked before. */
     static Disc open(FileChannel image) throws IOException {
         Disc disc = new Disc(image);

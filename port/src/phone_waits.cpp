@@ -5,6 +5,7 @@
 
 #include "generated/default/untamed_funcs.h"
 
+#include "app_layer.h"
 #include "phone_waits.h"
 
 #include <algorithm>
@@ -154,7 +155,7 @@ void PlaceThreads() {
 // UNTAMED_MAX_FPS holds it to that many a second, because a phone that draws
 // more than the eye needs is only hotter. UNTAMED_REPORT is how often to log the threads, in seconds.
 void untamed::FinishFrame() {
-  static const int limit = ReadNumber("UNTAMED_MAX_FPS");
+  const int limit = FrameLimit();
   if (limit > 0) {
     static Clock::time_point next = Clock::now();
     const auto step = std::chrono::nanoseconds(1'000'000'000 / limit);

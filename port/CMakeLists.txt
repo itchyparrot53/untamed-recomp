@@ -16,7 +16,8 @@ endif ()
 rexglue_project(untamed OUTPUT_DIR generated/default)
 
 # Host sources. src/main.cpp stays on the executable.
-set(UNTAMED_HOST_SOURCES src/untamed_hooks.cpp src/ui_trace.cpp src/test_pad.cpp src/cheats.cpp)
+set(UNTAMED_HOST_SOURCES src/untamed_hooks.cpp src/ui_trace.cpp src/test_pad.cpp src/cheats.cpp
+    src/app_layer.cpp)
 if (REXSDK_DIR)
   # The phone engine, also when it is tested on the PC.
   list(APPEND UNTAMED_HOST_SOURCES src/phone_waits.cpp)

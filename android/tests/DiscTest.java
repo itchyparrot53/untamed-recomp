@@ -42,8 +42,39 @@ final class DiscTest {
         expect(disc(scratch, "none.iso", "readme.txt", new byte[100]), Disc.Problem.OTHER_GAME);
         expect(disc(scratch, "other.iso", "default.xex", xex(0x11223344)), Disc.Problem.OTHER_GAME);
         expect(disc(scratch, "version.iso", "default.xex", xex(Disc.TITLE_ID)), Disc.Problem.OTHER_VERSION);
+        search(Paths.get(args[0]), scratch);
         System.out.println(failed == 0 ? "PASS" : failed + " FAILED");
         System.exit(failed == 0 ? 0 : 1);
+    }
+
+    /** A tree of folders like that of a device. The real image is only linked into it. */
+    private static void search(Path real, Path scratch) throws Exception {
+        Path top = Files.createTempDirectory(scratch, "device");
+        Path games = Files.createDirectories(top.resolve("Roms/xbox360"));
+        Files.createLink(games.resolve("any name at all.ISO"), real);
+        disc(games, "wrong release.iso", "default.xex", xex(Disc.TITLE_ID));
+        disc(games, "other game.iso", "default.xex", xex(0x11223344));
+        Files.write(games.resolve("broken.iso"), new byte[70000]);
+        Files.write(games.resolve("Untamed.zip"), new byte[] {'P', 'K', 3, 4});
+        for (String closed : new String[] {".trash", "Android/data"}) {
+            disc(Files.createDirectories(top.resolve(closed)), "hidden.iso", "default.xex", xex(Disc.TITLE_ID));
+        }
+        disc(Files.createDirectories(top.resolve("Download/Android")), "deeper.iso", "default.xex", xex(Disc.TITLE_ID));
+        java.util.TreeMap<String, Object> found = new java.util.TreeMap<>();
+        for (DiscSearch.Found one : new DiscSearch().run(java.util.List.of(top.toFile(), top.resolve("no such card").toFile()), folders -> { })) {
+            found.put(one.file.getName(), one.problem == null ? "right" : one.problem.problem);
+        }
+        expect("search finds the game under any name, and nothing else: " + found,
+                found.toString().equals("{any name at all.ISO=right, deeper.iso=OTHER_VERSION, wrong release.iso=OTHER_VERSION}"));
+        DiscSearch stopped = new DiscSearch();
+        stopped.stop();
+        expect("a stopped search ends", stopped.run(java.util.List.of(top.toFile()), folders -> { }).isEmpty());
+        try (java.util.stream.Stream<Path> all = Files.walk(top)) {
+            for (Path path : all.sorted(java.util.Comparator.reverseOrder()).toArray(Path[]::new)) {
+                Files.delete(path);
+            }
+        }
+        expect("the real image is still there", Files.size(real) > 7L << 30);
     }
 
     private static byte[] xex(int title) {

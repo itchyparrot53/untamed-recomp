@@ -8,6 +8,7 @@ import android.content.pm.PackageManager;
 import android.graphics.Typeface;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
@@ -28,8 +29,8 @@ public final class MainActivity extends Activity {
     private TextView status;
     private String state = "";
     private Button disc;
-    private View cheats;
-    private final Button[] cheatButtons = new Button[Cheats.values().length];
+    private Button cheats;
+    private Button update;
     private boolean isDiscLost;
     private boolean isBuilt;
 
@@ -76,7 +77,7 @@ public final class MainActivity extends Activity {
     private View createTop() {
         LinearLayout column = Ui.column(this);
         play = Ui.primary(this, "", this::pressPlay);
-        play.setMinHeight(Ui.dp(this, 82));
+        play.setMinHeight(Ui.dp(this, 74));
         play.setTextSize(24);
         play.setOnFocusChangeListener((view, focused) -> {
             if (focused) {
@@ -87,7 +88,7 @@ public final class MainActivity extends Activity {
         // What the game's state is, or what the chosen entry does. Room for three lines, so that nothing jumps.
         status = Ui.text(this, "", 13, Ui.TEXT);
         status.setPadding(Ui.dp(this, 4), 0, 0, 0);
-        status.setMinHeight(Ui.dp(this, 58));
+        status.setMinHeight(Ui.dp(this, 52));
         column.addView(status, Ui.wide(this, 8));
         return column;
     }
@@ -97,57 +98,15 @@ public final class MainActivity extends Activity {
         column.addView(Ui.label(this, "Your game"), Ui.wide(this, 0));
         disc = addEntry(column, "Disc image", "", () -> open(SetupActivity.class));
         addEntry(column, "Controls",
-                "Right trigger: gas. Left trigger: brake. Left stick: steer. Start: pause. The game lists the other buttons under "
-                        + "Options. There are no touch controls: use the built-in ones or a Bluetooth controller.", null);
+                "Right trigger: gas. Left trigger: brake. Left stick: steer. No controller? Press to use controls on the screen. "
+                        + "Back, or Select and Start together, opens the menu in the game.",
+                () -> startActivity(new Intent(this, SetupActivity.class).putExtra(SetupActivity.CONTROLS, true)));
         addEntry(column, "Saves",
                 "The game saves by itself on this device, in the app's own folder. An update of this app keeps your saves. "
                         + "Uninstalling the app deletes them.", null);
-        cheats = createCheats();
-        column.addView(cheats, Ui.wide(this, 8));
+        cheats = addEntry(column, "Cheats", "Own everything in the shop, all the money you need, hidden gold vehicles, and the game's own four cheat codes.",
+                () -> open(CheatsActivity.class));
         return column;
-    }
-
-    /** The game's cheat codes as switches, two in a row. */
-    private View createCheats() {
-        LinearLayout column = Ui.column(this);
-        column.addView(Ui.label(this, "Cheats"), Ui.wide(this, 0));
-        LinearLayout row = null;
-        for (Cheats cheat : Cheats.values()) {
-            int at = cheat.ordinal();
-            if (at % 2 == 0) {
-                row = Ui.row(this);
-                column.addView(row, Ui.wide(this, 5));
-            }
-            Button button = Ui.secondary(this, cheat.title, () -> {
-                if (!cheat.isOwned(this)) {
-                    cheat.choose(prefs, !cheat.isChosen(prefs));
-                }
-                showCheats();
-                status.setText(cheat.about(this, prefs));
-            });
-            button.setTextSize(12);
-            button.setPadding(0, 0, 0, 0);
-            button.setMinHeight(Ui.dp(this, 36));
-            button.setOnFocusChangeListener((view, focused) -> {
-                if (focused) {
-                    status.setText(cheat.about(this, prefs));
-                }
-            });
-            cheatButtons[at] = button;
-            LinearLayout.LayoutParams half = new LinearLayout.LayoutParams(0, Ui.WRAP, 1);
-            half.setMarginStart(at % 2 == 0 ? 0 : Ui.dp(this, 5));
-            row.addView(button, half);
-        }
-        return column;
-    }
-
-    private void showCheats() {
-        for (Cheats cheat : Cheats.values()) {
-            boolean on = cheat.isOwned(this) || cheat.isChosen(prefs);
-            Button button = cheatButtons[cheat.ordinal()];
-            button.setText(on ? "✓ " + cheat.title : cheat.title);
-            Ui.choose(button, on);
-        }
     }
 
     private View createRight() {
@@ -160,6 +119,7 @@ public final class MainActivity extends Activity {
         addEntry(column, "Game log", "What the game wrote during its last run. This is what helps when something goes wrong.",
                 () -> open(LogActivity.class));
         addEntry(column, "Licences", "Whose work is in this app, and under which licences.", () -> open(LicencesActivity.class));
+        update = addEntry(column, "Update", "", () -> Updates.recommend(this, Updates.newer(this, prefs)));
         addEntry(column, "Quit", "Closes the launcher.", this::finishAndRemoveTask);
         return column;
     }
@@ -178,20 +138,12 @@ public final class MainActivity extends Activity {
         name.setLetterSpacing(0.06f);
         name.setShadowLayer(1, 0, Ui.dp(this, 1.5f), 0xFF000000);
         row.addView(name);
-        TextView kind = Ui.text(this, "RECOMPILED\n" + version(), 9, Ui.WHITE);
+        TextView kind = Ui.text(this, "RECOMPILED\n" + Updates.installed(this), 9, Ui.WHITE);
         kind.setTypeface(Ui.slanted(this));
         kind.setLetterSpacing(0.12f);
         kind.setPadding(Ui.dp(this, 12), 0, 0, 0);
         row.addView(kind);
         return row;
-    }
-
-    private String version() {
-        try {
-            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
-        } catch (PackageManager.NameNotFoundException e) {
-            return "";
-        }
     }
 
     /** An entry tells about itself in the card when it is chosen, and does its action when it is pressed. */
@@ -220,10 +172,38 @@ public final class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        // The game's menu may have changed settings.
+        prefs = new Prefs(this);
         backdrop.loadArt();
         BuildService.watch(this::refresh);
         refresh();
         considerLastRun();
+        restartGame();
+        showUpdate();
+        Updates.lookNowAndThen(this, prefs, this::showUpdate);
+    }
+
+    /** An entry for as long as there is a newer version, and one question for each. */
+    private void showUpdate() {
+        String newer = Updates.newer(this, prefs);
+        update.setVisibility(newer == null ? View.GONE : View.VISIBLE);
+        if (newer != null) {
+            update.setText("Update to " + newer);
+            update.setTag("Version " + newer + " is out. You have " + Updates.installed(this) + ". Press to download it.");
+            if (!Prefs.restartMark(this).exists() && !isGameRunning() && prefs.mayAskOnce("update " + newer)) {
+                Updates.recommend(this, newer);
+            }
+        }
+    }
+
+    /** Starts the game again if its menu asked for that, once the last one is gone. */
+    private void restartGame() {
+        if (Prefs.restartMark(this).exists() && !isGameRunning()) {
+            Prefs.restartMark(this).delete();
+            pressPlay();
+        } else if (Prefs.restartMark(this).exists()) {
+            play.postDelayed(this::restartGame, 200);
+        }
     }
 
     @Override
@@ -243,7 +223,10 @@ public final class MainActivity extends Activity {
             state = "This device's graphics chip has no Vulkan 1.1, which the game needs.";
         } else if (isDiscLost) {
             play.setText("FIND YOUR DISC IMAGE");
-            state = name + " is not where it was. Put it back, or press the button and choose it again.";
+            // A path came from the search, which had the access to all files.
+            state = !prefs.disc().startsWith("content:") && !Environment.isExternalStorageManager()
+                    ? "The app may no longer read " + name + ". Press the button to give it access to files again, or choose the file yourself."
+                    : name + " is not where it was. Put it back, or press the button to find it again.";
         } else if (ready && BuildService.isRunning()) {
             GameBuild.Progress now = BuildService.progress();
             play.setText("BUILDING…");
@@ -260,7 +243,6 @@ public final class MainActivity extends Activity {
         }
         disc.setVisibility(ready ? View.VISIBLE : View.GONE);
         cheats.setVisibility(ready ? View.VISIBLE : View.GONE);
-        showCheats();
         disc.setTag("The game plays from " + name + ". It is only read, so keep it where it is. Press to choose another file or to check it again.");
         status.setText(state);
     }

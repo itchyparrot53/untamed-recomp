@@ -24,6 +24,13 @@ final class Prefs {
     static final String FAST = "fast";
     static final String UPSCALE = "upscale";
     static final String VIVID = "vivid";
+    /** The controls on the screen, and where the player put them. */
+    static final String TOUCH = "touch";
+    private static final String TOUCH_LAYOUT = "touchLayout";
+    /** Whether to ask GitHub for a newer version now and then. */
+    static final String UPDATES = "updates";
+    private static final String NEWEST = "newestVersion";
+    private static final String LOOKED_AT = "lookedAt";
 
     /** How much is drawn: the console's 1280x720, twice as many pixels, four times as many. */
     static final int[] DETAILS = {1, 2, 4};
@@ -43,7 +50,8 @@ final class Prefs {
 
     Prefs(Context context) {
         this.context = context;
-        store = context.getSharedPreferences("untamed", Context.MODE_PRIVATE);
+        // The game's menu changes settings in the game's process. This mode, old but working, looks for that.
+        store = context.getSharedPreferences("untamed", Context.MODE_MULTI_PROCESS);
     }
 
     /** The checked disc image as a content URI or a path, or null. */
@@ -69,11 +77,12 @@ final class Prefs {
     }
 
     boolean isOn(String key) {
-        return store.getBoolean(key, key.equals(VIBRATION) || key.equals(SAVE_MEMORY) || key.equals(FAST) || key.equals(UPSCALE));
+        return store.getBoolean(key, key.equals(VIBRATION) || key.equals(SAVE_MEMORY) || key.equals(FAST) || key.equals(UPSCALE)
+                || key.equals(UPDATES));
     }
 
     void setOn(String key, boolean on) {
-        store.edit().putBoolean(key, on).apply();
+        store.edit().putBoolean(key, on).commit();
     }
 
     /** Percent, from 0 to 100. */
@@ -82,7 +91,7 @@ final class Prefs {
     }
 
     void setVolume(int percent) {
-        store.edit().putInt(VOLUME, percent).apply();
+        store.edit().putInt(VOLUME, percent).commit();
     }
 
     int detail() {
@@ -90,7 +99,7 @@ final class Prefs {
     }
 
     void setDetail(int times) {
-        store.edit().putInt(DETAIL, times).apply();
+        store.edit().putInt(DETAIL, times).commit();
     }
 
     /** The id of the graphics driver, empty for the phone's own. */
@@ -108,7 +117,43 @@ final class Prefs {
     }
 
     void setLimit(int frames) {
-        store.edit().putInt(LIMIT, frames).apply();
+        store.edit().putInt(LIMIT, frames).commit();
+    }
+
+    /** The newest version that GitHub told of, and when. */
+    String newestVersion() {
+        return store.getString(NEWEST, "");
+    }
+
+    long lookedAt() {
+        return store.getLong(LOOKED_AT, 0);
+    }
+
+    void setNewestVersion(String version) {
+        store.edit().putString(NEWEST, version).putLong(LOOKED_AT, System.currentTimeMillis()).commit();
+    }
+
+    String touchLayout() {
+        return store.getString(TOUCH_LAYOUT, "");
+    }
+
+    void setTouchLayout(String layout) {
+        store.edit().putString(TOUCH_LAYOUT, layout).commit();
+    }
+
+    /** The settings of the engine that count at once, each as its name and value. */
+    List<String[]> live() {
+        List<String[]> list = new ArrayList<>();
+        list.add(new String[] {"hid.vibration", String.valueOf(isOn(VIBRATION))});
+        list.add(new String[] {"apu.gain", String.format(Locale.ROOT, "%.2f", volume() / 100f)});
+        list.add(new String[] {"gpu.xenos.present_upscale", String.valueOf(isOn(UPSCALE) || isOn(VIVID))});
+        list.add(new String[] {"gpu.xenos.present_vividness", isOn(VIVID) ? "0.6" : "0"});
+        return list;
+    }
+
+    /** Those that the game's menu offers and that wait for the next start, in one text to compare. */
+    String fixed() {
+        return detail() + " " + isOn(SMOOTH_EDGES) + " " + driver();
     }
 
     /** The settings as options of the game program. */
@@ -117,8 +162,9 @@ final class Prefs {
         list.add("--title.game_root=" + disc());
         list.add("--gpu.xenos.swap_post_effect=" + (isOn(SMOOTH_EDGES) ? "fxaa" : "none"));
         list.add("--gpu.vulkan.pipeline_limit=" + (isOn(SAVE_MEMORY) ? 600 : 0));
-        list.add("--hid.vibration=" + isOn(VIBRATION));
-        list.add(String.format(Locale.ROOT, "--apu.gain=%.2f", volume() / 100f));
+        for (String[] setting : live()) {
+            list.add("--" + setting[0] + "=" + setting[1]);
+        }
         // A controller that connects later is still player one.
         list.add("--hid.shared_pads=true");
         // What makes it fast on a phone. The engine has all of it off, as PC graphics cards need none of it.
@@ -140,10 +186,8 @@ final class Prefs {
             list.add("--gpu.vulkan.force_expand_point_sprites_in_vs=true");
             list.add("--gpu.vulkan.force_expand_rectangle_lists_in_vs=true");
         }
-        list.add("--gpu.xenos.present_upscale=" + (isOn(UPSCALE) || isOn(VIVID)));
         // Sharpening on top made every picture score worse (scripts/score.py).
         list.add("--gpu.xenos.present_sharpness=0");
-        list.add("--gpu.xenos.present_vividness=" + (isOn(VIVID) ? "0.6" : "0"));
         // Twice the lines look better than twice the columns: 83 against 77 of 100 (scripts/score.py).
         list.add("--gpu.resolution_scale_x=" + (detail() >= 4 ? 2 : 1));
         list.add("--gpu.resolution_scale_y=" + (detail() >= 2 ? 2 : 1));
@@ -162,6 +206,13 @@ final class Prefs {
         boolean first = !store.getBoolean("asked " + question, false);
         store.edit().putBoolean("asked " + question, true).apply();
         return first;
+    }
+
+    /** True the first few times. */
+    boolean mayTell(String what, int times) {
+        int told = store.getInt("told " + what, 0);
+        store.edit().putInt("told " + what, told + 1).commit();
+        return told < times;
     }
 
     /** Opens a disc image to read it. */
@@ -263,5 +314,10 @@ final class Prefs {
     /** There while a game runs, and left behind by one that did not end properly. */
     static File runMark(Context context) {
         return new File(context.getFilesDir(), "running");
+    }
+
+    /** Left by a game that ended to be started again. */
+    static File restartMark(Context context) {
+        return new File(context.getFilesDir(), "restart");
     }
 }

@@ -176,10 +176,19 @@ final class Ui {
         button.setLetterSpacing(0.02f);
         button.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
         button.setPadding(dp(context, 14), 0, dp(context, 12), 0);
-        button.setMinHeight(dp(context, 37));
+        button.setMinHeight(dp(context, 34));
         button.setBackground(states(new Plate(context, 7, 0, 0, 0, 0), new Plate(context, 7, WHITE, 1.5f, 0xFFF6E08A, GOLD, 0xFFA87C16),
                 new Plate(context, 7, WHITE, 1.5f, GOLD, 0xFFA87C16, 0xFF8B6200)));
         return button;
+    }
+
+    /** Behind one line of the game's menu: gold for the chosen one. */
+    static Drawable line(Context context) {
+        StateListDrawable states = new StateListDrawable();
+        states.addState(new int[] {android.R.attr.state_pressed}, new Plate(context, 7, WHITE, 1.5f, GOLD, 0xFFA87C16, 0xFF8B6200));
+        states.addState(new int[] {android.R.attr.state_selected}, new Plate(context, 7, WHITE, 1.5f, 0xFFF6E08A, GOLD, 0xFFA87C16));
+        states.addState(new int[] {}, new Plate(context, 7, 0, 0, 0x33FFFFFF, 0x1AFFFFFF));
+        return states;
     }
 
     static Drawable card(Context context) {
@@ -285,5 +294,18 @@ final class Ui {
             bars.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
             bars.hide(WindowInsets.Type.systemBars());
         }
+    }
+
+    static android.widget.Switch toggle(Context context, String name, boolean on) {
+        android.widget.Switch view = new android.widget.Switch(context);
+        view.setText(name);
+        view.setTextSize(16);
+        view.setTextColor(WHITE);
+        view.setMinHeight(dp(context, 44));
+        int[][] states = {{android.R.attr.state_checked}, {}};
+        view.setThumbTintList(new android.content.res.ColorStateList(states, new int[] {GOLD, 0xFFB9BDC4}));
+        view.setTrackTintList(new android.content.res.ColorStateList(states, new int[] {0xFF9A0000, 0xFF3A3B3C}));
+        view.setChecked(on);
+        return view;
     }
 }

@@ -6,7 +6,11 @@ import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Environment;
 import android.os.ParcelFileDescriptor;
+import android.os.storage.StorageManager;
+import android.os.storage.StorageVolume;
+import android.provider.Settings;
 import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.View;
@@ -15,17 +19,23 @@ import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 /** The guided setup: one step to a screen, each with its number, one plain sentence and one large button. */
 public final class SetupActivity extends Activity {
     private static final int PICK = 1;
+    private static final int ACCESS = 2;
     private static final int STEPS = 4;
     private static final String STATE_CHECKED = "checked";
     /** Opens at the build of the game, for a disc that is known already. */
     static final String BUILD = "build";
+    /** Opens at the controls, for a game that is set up. */
+    static final String CONTROLS = "controls";
 
     private Prefs prefs;
     private Backdrop backdrop;
@@ -33,11 +43,13 @@ public final class SetupActivity extends Activity {
     private ProgressBar bar;
     private TextView padLine;
     private Button padButton;
+    private Button touchButton;
     private TextView buildLine;
     private Button buildButton;
     private boolean isChecking;
     private boolean isChecked;
     private boolean isWaitingForPad;
+    private DiscSearch search;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -54,7 +66,9 @@ public final class SetupActivity extends Activity {
         backdrop.addView(scroll, Ui.MATCH, Ui.MATCH);
         Ui.show(this, backdrop);
         isChecked = state != null && state.getBoolean(STATE_CHECKED) && prefs.disc() != null;
-        if (isChecked || prefs.disc() != null && getIntent().getBooleanExtra(BUILD, false)) {
+        if (getIntent().getBooleanExtra(CONTROLS, false)) {
+            showControls();
+        } else if (isChecked || prefs.disc() != null && getIntent().getBooleanExtra(BUILD, false)) {
             showBuild();
         } else {
             showDisc(null);
@@ -70,9 +84,13 @@ public final class SetupActivity extends Activity {
     // Step 1
 
     private void showDisc(String problem) {
-        begin("Step 1 of " + STEPS, "Pick your disc image",
+        if (problem == null && Environment.isExternalStorageManager()) {
+            search();
+            return;
+        }
+        begin("Step 1 of " + STEPS, "Find your disc image",
                 "This app contains no game. It plays your own copy: the .iso file you made from your MX vs. ATV Untamed disc. "
-                        + "Look in Downloads or on the SD card. The file is only read, never changed.");
+                        + "The file is only read, never changed.");
         if (problem != null) {
             addProblem(problem);
         }
@@ -82,9 +100,132 @@ public final class SetupActivity extends Activity {
             addPrimary("USE THIS FILE", () -> check(copied));
             addSecondary("Choose another file", this::pick);
         } else {
-            addPrimary(problem == null ? "CHOOSE THE FILE" : "CHOOSE ANOTHER FILE", this::pick);
+            addPrimary("FIND IT FOR ME", this::askAccess);
+            addSecondary("Choose the file myself", this::pick);
         }
         addSecondary("Back to the main screen", this::finish);
+        if (copied == null && !Environment.isExternalStorageManager()) {
+            page.addView(Ui.text(this, "To find it, the app needs Android's access to all files. On the next screen, switch it on and come back. "
+                    + "The app only looks for .iso files, and nothing leaves your device. Leave it on, as the game is played from there.", 13, Ui.QUIET), Ui.wide(this, 12));
+        }
+    }
+
+    /** Android has no smaller permission that shows an .iso: those for pictures, videos and music leave it out. */
+    private void askAccess() {
+        if (Environment.isExternalStorageManager()) {
+            search();
+            return;
+        }
+        try {
+            startActivityForResult(new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:" + getPackageName())), ACCESS);
+        } catch (ActivityNotFoundException e) {
+            try {
+                startActivityForResult(new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION), ACCESS);
+            } catch (ActivityNotFoundException none) {
+                showDisc("This device has no screen to give that access. Choose the file yourself instead.");
+            }
+        }
+    }
+
+    private void search() {
+        if (search != null) {
+            return;
+        }
+        begin("Step 1 of " + STEPS, "Looking for your disc image", "This takes some seconds, or longer with a large memory card.");
+        ProgressBar busy = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        busy.setIndeterminate(true);
+        busy.setIndeterminateTintList(ColorStateList.valueOf(Ui.GOLD));
+        page.addView(busy, Ui.wide(this, 16));
+        TextView line = Ui.text(this, "", 14, Ui.QUIET);
+        page.addView(line, Ui.wide(this, 8));
+        addSecondary("Choose the file myself", this::pick).requestFocus();
+        DiscSearch now = new DiscSearch();
+        search = now;
+        List<File> roots = new ArrayList<>();
+        for (StorageVolume volume : getSystemService(StorageManager.class).getStorageVolumes()) {
+            if (volume.getDirectory() != null) {
+                roots.add(volume.getDirectory());
+            }
+        }
+        for (File own : getExternalFilesDirs(null)) {
+            if (own != null) {
+                roots.add(own);
+            }
+        }
+        new Thread(() -> {
+            List<DiscSearch.Found> found = now.run(roots, folders -> runOnUiThread(() -> line.setText(folders + " folders so far")));
+            runOnUiThread(() -> {
+                if (search == now) {
+                    search = null;
+                    if (!now.isStopped() && !isDestroyed()) {
+                        showFound(found);
+                    }
+                }
+            });
+        }, "disc search").start();
+    }
+
+    private void stopSearch() {
+        if (search != null) {
+            search.stop();
+            search = null;
+        }
+    }
+
+    private void showFound(List<DiscSearch.Found> all) {
+        List<File> right = new ArrayList<>();
+        for (DiscSearch.Found found : all) {
+            if (found.problem == null) {
+                right.add(found.file);
+            }
+        }
+        if (right.isEmpty()) {
+            begin("Step 1 of " + STEPS, "No disc image found", "There is no .iso of MX vs. ATV Untamed on this device that works. If yours is in a .zip or .7z, unpack it first. "
+                    + "If it is still on your PC, copy it to Downloads or to the memory card.");
+            for (DiscSearch.Found found : all) {
+                addProblem(explain(found.file.getName(), found.file.getPath(), found.problem) + "\n" + placeOf(found.file));
+            }
+            addPrimary("LOOK AGAIN", this::search);
+            addSecondary("Choose the file myself", this::pick);
+        } else if (right.size() == 1) {
+            File file = right.get(0);
+            begin("Step 1 of " + STEPS, "Is this your disc image?", "Found on this device. It is the right game, and it is whole.");
+            TextView card = Ui.text(this, file.getName() + "\n" + placeOf(file), 16, Ui.WHITE);
+            card.setBackground(Ui.card(this));
+            int inside = Ui.dp(this, 14);
+            card.setPadding(inside, inside, inside, inside);
+            page.addView(card, Ui.wide(this, 14));
+            addPrimary("YES, USE THIS ONE", () -> check(file.getPath()));
+            addSecondary("Choose another file", this::pick);
+        } else {
+            begin("Step 1 of " + STEPS, "Which one do you want to use?", "There are " + right.size() + " on this device. All are the right game and whole, so any of them will do.");
+            Button first = null;
+            for (File file : right) {
+                Button button = addSecondary(file.getName() + "\n" + placeOf(file), () -> check(file.getPath()));
+                first = first == null ? button : first;
+            }
+            first.requestFocus();
+            addSecondary("Choose another file", this::pick);
+        }
+        addSecondary("Back to the main screen", this::finish);
+    }
+
+    /** Where a file is, in words, and its size. */
+    private String placeOf(File file) {
+        StorageVolume volume = getSystemService(StorageManager.class).getStorageVolume(file);
+        File top = volume == null ? null : volume.getDirectory();
+        String folder = file.getParent();
+        if (top != null && folder.startsWith(top.getPath())) {
+            folder = folder.substring(top.getPath().length()).replaceFirst("^/", "");
+            folder = (volume.isPrimary() ? "This device" : volume.getDescription(this)) + (folder.isEmpty() ? "" : ", " + folder);
+        }
+        return folder + " · " + String.format(Locale.ROOT, "%.1f GB", file.length() / (double) (1 << 30));
+    }
+
+    @Override
+    protected void onDestroy() {
+        stopSearch();
+        super.onDestroy();
     }
 
     private void pick() {
@@ -101,6 +242,11 @@ public final class SetupActivity extends Activity {
     @Override
     protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
+        if (request == ACCESS) {
+            // This screen of Android's never says what the player chose.
+            showDisc(Environment.isExternalStorageManager() ? null : "The access is still off, so the app can't look for the file. You can also choose it yourself.");
+            return;
+        }
         if (request != PICK || result != RESULT_OK || data == null || data.getData() == null) {
             return;
         }
@@ -120,6 +266,7 @@ public final class SetupActivity extends Activity {
         if (isChecking) {
             return;
         }
+        stopSearch();
         isChecking = true;
         String name = Prefs.nameOf(this, disc);
         begin("Step 2 of " + STEPS, "Checking your disc", "Making sure that " + name + " is whole and is the right game.");
@@ -259,15 +406,21 @@ public final class SetupActivity extends Activity {
     // Step 4
 
     private void showControls() {
-        begin("Step 4 of " + STEPS, "Try your controls",
-                "The game is built. Press any button on your controller, so you know that the game will hear it. "
-                        + "The right trigger is the gas, the left trigger the brake, and the left stick steers.");
+        boolean isAlone = getIntent().getBooleanExtra(CONTROLS, false);
+        boolean isTouch = prefs.isOn(Prefs.TOUCH);
+        begin(isAlone ? "Controls" : "Step 4 of " + STEPS, "Choose your controls",
+                "With a controller: press any button on it, so you know that the game will hear it. The right trigger is the gas, "
+                        + "the left trigger the brake, and the left stick steers. Without one: play with buttons on the screen.");
         padLine = Ui.text(this, "Waiting for a button…", 16, Ui.WHITE);
         padLine.setBackground(Ui.card(this));
         int inside = Ui.dp(this, 14);
         padLine.setPadding(inside, inside, inside, inside);
         page.addView(padLine, Ui.wide(this, 14));
-        padButton = addSecondary("Skip this", this::finishSetup);
+        touchButton = addSecondary(isTouch ? "Turn off the on-screen controls" : "Use on-screen controls", () -> {
+            prefs.setOn(Prefs.TOUCH, !isTouch);
+            finishSetup();
+        });
+        padButton = addSecondary(isAlone ? "Back to the main screen" : "Skip this", this::finishSetup);
         isWaitingForPad = true;
     }
 
@@ -302,11 +455,16 @@ public final class SetupActivity extends Activity {
         isWaitingForPad = false;
         padLine.setText("✓  " + (device == null ? "Controller" : device.getName()) + " works: " + button);
         page.removeView(padButton);
+        page.removeView(touchButton);
         addPrimary("CONTINUE", this::finishSetup);
     }
 
     private void finishSetup() {
         isWaitingForPad = false;
+        if (getIntent().getBooleanExtra(CONTROLS, false)) {
+            finish();
+            return;
+        }
         prefs.setReady(true);
         showReady();
     }

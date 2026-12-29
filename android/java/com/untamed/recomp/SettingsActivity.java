@@ -23,7 +23,7 @@ public final class SettingsActivity extends Activity {
         int side = Ui.dp(this, 32);
         page.setPadding(side, Ui.dp(this, 20), side, Ui.dp(this, 20));
         page.addView(Ui.heading(this, "Settings"));
-        page.addView(Ui.text(this, "Changes count from the next start of the game.", 14, Ui.TEXT), Ui.wide(this, 4));
+        page.addView(Ui.text(this, "Changes count from the next start of the game. The menu in the game (Back, or Select and Start) can change many of them while you play.", 14, Ui.TEXT), Ui.wide(this, 4));
 
         addGroup("Picture");
         addNumbers("Most frames per second", "Fewer frames keep the device cooler and the battery longer.",
@@ -40,8 +40,27 @@ public final class SettingsActivity extends Activity {
         addSwitch(Prefs.FAST, "Fast graphics", "Leave it on. Turn it off only if something in the picture is wrong.");
         addGroup("Sound");
         addVolume();
-        addGroup("Controller");
+        addGroup("Controls");
+        addSwitch(Prefs.TOUCH, "On-screen controls", "Buttons on the screen, for playing without a controller. They go away while you use one. "
+                + "The menu in the game can move and resize them.");
         addSwitch(Prefs.VIBRATION, "Vibration", "Rumble, on controllers that have it.");
+        addGroup("Updates");
+        addSwitch(Prefs.UPDATES, "Look for updates", "Once a day, the app asks GitHub for its newest version and tells you if there is a newer one. "
+                + "It sends nothing about you or your device.");
+        Button look = Ui.secondary(this, "Look now", () -> { });
+        look.setOnClickListener(view -> {
+            look.setText("Looking...");
+            look.setEnabled(false);
+            Updates.look(this, prefs, isFound -> {
+                String newer = Updates.newer(this, prefs);
+                look.setEnabled(true);
+                look.setText(!isFound ? "No answer. Are you online? Press to try again" : newer == null ? "You have the newest version" : "Get version " + newer);
+                if (isFound && newer != null) {
+                    Updates.recommend(this, newer);
+                }
+            });
+        });
+        page.addView(look, Ui.wide(this, 8));
         page.addView(Ui.secondary(this, "Back to the main screen", this::finish), Ui.wide(this, 20));
 
         ScrollView scroll = new ScrollView(this);
@@ -57,15 +76,7 @@ public final class SettingsActivity extends Activity {
     }
 
     private void addSwitch(String key, String name, String hint) {
-        Switch view = new Switch(this);
-        view.setText(name);
-        view.setTextSize(16);
-        view.setTextColor(Ui.WHITE);
-        view.setMinHeight(Ui.dp(this, 44));
-        int[][] states = {{android.R.attr.state_checked}, {}};
-        view.setThumbTintList(new ColorStateList(states, new int[] {Ui.GOLD, 0xFFB9BDC4}));
-        view.setTrackTintList(new ColorStateList(states, new int[] {0xFF9A0000, 0xFF3A3B3C}));
-        view.setChecked(prefs.isOn(key));
+        Switch view = Ui.toggle(this, name, prefs.isOn(key));
         view.setOnCheckedChangeListener((button, on) -> prefs.setOn(key, on));
         page.addView(view, Ui.wide(this, 4));
         page.addView(Ui.text(this, hint, 13, Ui.QUIET));

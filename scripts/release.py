@@ -20,7 +20,7 @@ elif command == 'notes':
 
 ## Which file do I need?
 
-`Untamed.apk`. It is for Android 13 or newer, on a device with a Snapdragon chip and a controller.
+`Untamed.apk`. It is for Android 13 or newer, on a device with a Snapdragon chip. Play with a controller, or with buttons on the screen.
 
 **There is no game in it.** You also need your own disc of MX vs. ATV Untamed, as an `.iso` file. The app builds the game from it, on your device.
 

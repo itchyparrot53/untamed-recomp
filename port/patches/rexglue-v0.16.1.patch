@@ -491,7 +491,7 @@ index d2a26d8..ee1bd5b 100644
        default:
          REX_UNHANDLED_CASE(effect);
 diff --git a/src/gpu/xenos/host/presenter.cpp b/src/gpu/xenos/host/presenter.cpp
-index 9d9ab84..c419455 100644
+index 9d9ab84..14c8651 100644
 --- a/src/gpu/xenos/host/presenter.cpp
 +++ b/src/gpu/xenos/host/presenter.cpp
 @@ -38,6 +38,9 @@ GuestOutputPaintConfig BuildGuestOutputPaintConfig(const rex::gpu::XenosSettings
@@ -504,7 +504,16 @@ index 9d9ab84..c419455 100644
    return config;
  }
  
-@@ -471,6 +474,12 @@ Presenter::GuestOutputPaintFlow Presenter::GetGuestOutputPaintFlow(
+@@ -372,6 +375,8 @@ std::unique_lock<std::mutex> Presenter::ConsumeGuestOutput(
+     GuestOutputPaintConfig* paint_config_out) {
+   if (paint_config_out) {
+     std::unique_lock<std::mutex> config_lock(guest_output_paint_config_mutex_);
++    // Read again for each picture, so that a change of the settings shows at once.
++    guest_output_paint_config_ = BuildGuestOutputPaintConfig(driver_);
+     *paint_config_out = guest_output_paint_config_;
+   }
+ 
+@@ -471,6 +476,12 @@ Presenter::GuestOutputPaintFlow Presenter::GetGuestOutputPaintFlow(
      }
    }
  

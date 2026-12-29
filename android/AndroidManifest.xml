@@ -8,6 +8,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- To look for the player's disc image, only when they ask for it. Android's smaller permissions don't show .iso files. -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
     <uses-feature android:name="android.hardware.vulkan.version" android:version="0x401000" android:required="true" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <uses-feature android:name="android.hardware.gamepad" android:required="false" />
@@ -39,6 +41,11 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|layoutDirection|locale|keyboard|keyboardHidden|navigation|touchscreen|uiMode|density" />
         <activity
             android:name=".SettingsActivity"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|layoutDirection|locale|keyboard|keyboardHidden|navigation|touchscreen|uiMode|density" />
+        <activity
+            android:name=".CheatsActivity"
             android:exported="false"
             android:screenOrientation="sensorLandscape"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|layoutDirection|locale|keyboard|keyboardHidden|navigation|touchscreen|uiMode|density" />
