@@ -1,5 +1,17 @@
 # Changes
 
+## 1.1.0
+
+Your device builds the game again once after this update. Your saves stay.
+
+- A menu in the game: picture, sound, controls, cheats and exit. Press Back, or Select and Start together
+- Controls on the screen, for playing without a controller. You can move, resize and hide them
+- New cheats: everything in the shop, money, 12 hidden gold and platinum vehicles, and all series
+- Cheats have their own page, which says where to find each one
+- Fixed: cheats often never arrived, if you moved on from the first menu quickly or had a new save
+- The app can look for your disc image itself, and asks you if it found the right one
+- The app tells you when there is a newer version. You can turn that off
+
 ## 1.0.0
 
 The first version.
