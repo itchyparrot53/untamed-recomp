@@ -13,9 +13,26 @@ New here? Start with [Installing](install.md).
 
 The game lists the other buttons under **Options**. It shows Xbox buttons, whatever your controller has on it.
 
+### Without a controller
+
+Choose **Use on-screen controls** in the last step of the setup, or press **Controls** on the main screen.
+
+- **Steer** with your left thumb. The stick comes to wherever you touch on the left.
+- **Hold two buttons with one thumb:** slide from one to the other. From Gas to A, the gas stays on. From Brake to Gas is reverse.
+- **Look around** by dragging on an empty place on the right.
+- **Move, resize or hide** any button: in the game, open **Menu**, **Sound and controls**, **Arrange the controls**.
+
+The buttons go away when you use a controller. Touch the screen to bring them back.
+
+## The menu in the game
+
+Press **Back**, or **Select** and **Start** together. By touch, press **Menu** in the corner. If you don't see it, touch the screen first.
+
+A race pauses while the menu is open. You can change the picture, volume, vibration, controls and cheats there, and exit the game. Most changes show at once. For the others, the menu offers **Restart the game**, and says which they are.
+
 ## Settings
 
-Changes count from the next start of the game.
+Changes on the main screen count from the next start of the game. The menu in the game can change many of them while you play.
 
 | Setting | What it does |
 |---|---|
@@ -41,11 +58,30 @@ You can get a Turnip driver in one press, or add one from a `.zip` file. The app
 
 ## Cheats
 
-The game's four cheat codes that give something are switches on the main screen. Switch one on and open **Single Player**. It arrives, for free, as soon as your save is loaded.
+Press **Cheats** on the main screen, or open the menu in the game. Switch on what you want and go to **Single Player**. The game tells you when it has arrived.
 
-**It's for good.** The game has no way to take it back, so the switch then says **Unlocked**. A new player gets it from the second start, once the game has made a save.
+| Cheat | What you get | Where to find it |
+|---|---|---|
+| Everything in the shop | All 796 things it sells | **Customize**: nothing has a price any more |
+| Money | $9,999,999, filled up as you spend it | Top right in **Customize** |
+| Gold vehicles | 10 golden and 2 platinum ones that the shop hides | **Customize**, first page, beside the normal ones |
+| All series | The whole X-Cross Tournament and Event Series | **Single Player** |
+| Monster truck | Born Free | With a monster truck: **Customize**, **Monster Truck**, all the way left |
+| Fox gear | 22 pieces | **Customize Rider**, **Fox Racing** |
+| Graphics kits | 58 for bikes and quads | **Vehicle Parts**, **Graphic Kits**, THQ and Rainbow |
+| Handlebars | 18 for bikes and quads | **Vehicle Parts**, **Handle Bars** |
+
+**Customize** is under **Single Player**, **Custom Event**. Pick an event, then press X on the page with your vehicle.
+
+For rider gear, the page with the brands says **Available** for everything. Open a brand to see what has a price.
+
+**All but money are for good.** The game has no way to take them back. A new player gets them once the game has saved for the first time.
 
 Before it changes anything, the app copies your save to `untamed/before-cheats` in its own folder.
+
+## Updates
+
+Once a day, the app asks GitHub for its newest version and tells you if there is a newer one. It sends nothing about you or your device, and installs nothing by itself. You can switch this off, or look at once, at the end of **Settings**.
 
 ## Saves
 

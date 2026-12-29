@@ -23,7 +23,7 @@ then you play. It isn't an emulator.
 **There is no game in here.** You need your own disc, as an `.iso` file.
 
 <div align="center">
-  <img src="docs/images/tour.webp" width="100%" alt="A short tour of the app: Set up the game, pick your disc image, Build the game, Play, and the settings." />
+  <img src="docs/images/tour.webp" width="100%" alt="A short tour of the app: Set up the game, find your disc image, Build the game, Play, and the settings." />
   <p><sub>The app, from the first start to Play.</sub></p>
 </div>
 
@@ -36,7 +36,7 @@ then you play. It isn't an emulator.
 | You need | |
 | --- | --- |
 | **A device** | Android 13 or newer, a Snapdragon with Adreno 7xx graphics. Made on an AYN Thor. Others are untested. |
-| **A controller** | Built in or Bluetooth. There are no touch controls. |
+| **A controller** | Built in or Bluetooth. Or play with buttons on the screen. |
 | **Your disc** | *MX vs. ATV Untamed (World)*, as an `.iso` you made. About 7.3 GB. |
 | **Space** | About 1.5 GB more while the game is built. |
 
@@ -47,8 +47,8 @@ then you play. It isn't an emulator.
 
 **1. Copy your disc.** Put the `.iso` in Downloads or on the memory card.
 
-**2. Set up the game.** Choose the file, then press **Build the game**. It takes
-about 2 minutes on an AYN Thor, and happens once.
+**2. Set up the game.** The app finds the file, or you choose it. Then press
+**Build the game**. It takes about 2 minutes on an AYN Thor, and happens once.
 
 **3. Press Play.** That's it.
 
@@ -62,12 +62,14 @@ about 2 minutes on an AYN Thor, and happens once.
 - **Sharper, if you like.** Draw 2 or 4 times the console's pixels.
 - **Cooler, if you like.** Hold it at 30 or 40 frames and save the battery.
 - **Your driver.** Use your device's own, or get a Turnip driver in one press.
-- **Unlockable.** The game's cheat codes, as switches on the main screen.
-- **Private.** No accounts and no tracking. It goes online only when you ask it
-  to get a driver.
+- **Yours to adjust.** A menu over the game: picture, sound, controls, cheats, exit.
+- **Unlockable.** Everything in the shop, money, hidden gold vehicles, all series, and
+  the game's own cheat codes, as switches.
+- **Private.** No accounts and no tracking. It goes online to fetch a driver
+  when you ask, and once a day to look for a newer version. You can turn that off.
 
 <div align="center">
-  <img src="docs/images/main.webp" alt="The main screen: a large Play button, the disc, controls, saves and settings, four cheat switches, and a truck jumping over a desert" width="100%" />
+  <img src="docs/images/main.webp" alt="The main screen: a large Play button, the disc, controls, saves and settings, cheats, and a truck jumping over a desert" width="100%" />
 </div>
 
 ## From rough to crisp
@@ -85,7 +87,7 @@ be drawn with 2 or 4 times the console's pixels.
 <details>
 <summary><strong>More screenshots</strong></summary>
 
-<img src="docs/images/setup.webp" alt="Step 1 of 4: pick your disc image" width="100%" />
+<img src="docs/images/setup.webp" alt="Step 1 of 4: find your disc image" width="100%" />
 <img src="docs/images/settings.webp" alt="The settings: most frames per second, detail, and cleaner edges" width="100%" />
 
 </details>
@@ -106,7 +108,9 @@ Android 13).
 
 Menus and free ride have been played on the device. A whole race with saving has
 been played with the PC build of the same code. **Not tested on a device yet:** a
-whole race, career, long sessions, split screen and system link.
+whole race, career, long sessions, split screen and system link. Also what is new in
+1.1.0: the menu in the game, the on-screen controls, the new cheats and the search for
+your disc image. Those were tried on a PC and a virtual device.
 
 The first start, and each new track, may stutter while graphics are prepared.
 That happens once.
@@ -123,6 +127,7 @@ That happens once.
 | **Cleaner edges** | Enlarges the picture along its edges. Costs almost nothing. |
 | **Vivid colours** | A little more contrast and colour than the console had. |
 | **Graphics driver** | Your device's own, or another one. |
+| **On-screen controls** | Buttons on the screen, which you can move and resize. |
 
 The [user guide](docs/guide.md) has the rest.
 
@@ -133,14 +138,15 @@ The [user guide](docs/guide.md) has the rest.
 
 | Switch | What you get |
 | --- | --- |
-| **Monster truck** | The Born Free monster truck |
-| **Fox gear** | 22 pieces of Fox Racing rider gear |
-| **Graphics kits** | 58 graphics kits for bikes and quads |
-| **Handlebars** | 18 handlebars for bikes and quads |
+| **Everything in the shop** | All 796 things it sells: vehicles, parts and rider gear |
+| **Money** | $9,999,999, filled up as you spend it |
+| **Gold vehicles** | 12 gold and platinum vehicles that the shop hides |
+| **All series** | The whole X-Cross Tournament and Event Series |
+| **The game's own codes** | A monster truck, Fox gear, graphics kits and handlebars |
 
-They arrive, for free, the next time you open Single Player. **It's for good:**
-the game has no way to take them back. The app keeps a copy of your save from
-before.
+They arrive in the menus of Single Player, and the game tells you. **All but money
+are for good:** the game has no way to take them back. The app keeps a copy of your
+save from before. [Where to find each one](docs/guide.md#cheats)
 
 </details>
 

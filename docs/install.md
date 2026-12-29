@@ -15,7 +15,8 @@ Copy it to **Downloads** or to the memory card. If it is packed, as a `.zip` or 
 ## Set it up
 
 1. Open the app and press **Set up the game**.
-2. Choose your `.iso`. The app checks it in a few seconds.
+2. Press **Find it for me**. Android shows a page called **All files access**: switch it on and go back. The app looks for your `.iso` and asks if it found the right one.
+   Or press **Choose the file myself**, which needs no access.
 3. Press **Build the game**. An AYN Thor needs about 2 minutes and gets warm. You can do something else meanwhile.
 4. Press any button on your controller, so you know that it works.
 5. Press **Play**.
@@ -33,6 +34,8 @@ Install the new version over the old one. Your saves and settings stay. Sometime
 | What you see | What to do |
 |---|---|
 | "App not installed" | You have a version with another signature, for example one you built yourself. Android can't update from one to the other. |
+| No disc image found | Is it unpacked, and an `.iso`? Some apps keep files where others can't look. Move it to Downloads. |
+| The app may no longer read your file | You turned off **All files access**. Turn it on again, or choose the file yourself. |
 | Your disc is another release | Only the World version works. |
 | The build stops | Press **Go on building**. Close other apps if it happens again, because it needs memory. |
 | A black screen after changing **Detail** | Wait. It prepares graphics for a minute or two, once. |
