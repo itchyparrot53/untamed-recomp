@@ -13,18 +13,18 @@ body:
     id: device
     attributes:
       label: Which device?
-      description: The app shows it at the bottom left of its main screen, with the version at the right
-      placeholder: AYN Thor, Android 13, 16 GB, version 1.0.0
+      description: The app shows it at the bottom left of its main screen, with the version
+      placeholder: AYN Thor, Android 13, 16 GB, version 1.2.0
     validations:
       required: true
   - type: input
     id: driver
     attributes:
-      label: Graphics driver and Detail
-      description: What is chosen in the app?
-      placeholder: The phone's own driver, Detail 1
+      label: Graphics driver and Quality
+      description: What is chosen under Settings in the app?
+      placeholder: The phone's own driver, Medium
   - type: textarea
     id: more
     attributes:
       label: Anything else?
-      description: A picture helps, and so does the game log. Issues are public, so read the log first. It names your disc's file. Please don't share or ask for game files.
+      description: "Please add the support pack: press Game logs on the app's main screen, then Support pack, save it, and drag the zip in here. Issues are public, and it names your disc's file and where it is. A picture helps too. Please don't share or ask for game files."

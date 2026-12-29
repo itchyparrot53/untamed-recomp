@@ -1,5 +1,21 @@
 # Changes
 
+## 1.2.0
+
+Your device builds the game again once after this update. Your saves stay.
+
+- Fixed: the game froze for up to a few seconds when something new came into view, such as a new track or a big crash. It now goes on while it prepares the graphics. The first time you ride on a track, far scenery fills in over about half a minute
+- Quality in one choice: Low, Medium, High or Best, in the settings and in the game's menu
+- A speed test in the game's menu. Ride for 25 seconds, and it suggests the best quality for your device, for looks and for speed
+- A new setting for how far away trees and grass are drawn. Fewer of them make the game faster
+- Support pack, under Game logs: one zip with what is needed to find out what went wrong. You choose who gets it
+- A new look, with a main screen that moves. You can turn the movement off
+- Back up your save to one file, bring it back, and undo that. Press Saves on the main screen
+- A loading picture while the game is built and while it starts
+- The main screen says when you last played, and for how long in all
+- Fewer entries on the main screen. Graphics driver is under Settings now, and the support pack under Game logs
+- Small things: hints for the A and B buttons, quiet menu clicks, and clearer questions
+
 ## 1.1.0
 
 Your device builds the game again once after this update. Your saves stay.

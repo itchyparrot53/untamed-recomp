@@ -27,7 +27,7 @@ Keep the `.iso` where it is. The game plays from it.
 
 Install the new version over the old one. Your saves and settings stay. Sometimes the app asks to build the game again, which takes as long as the first time.
 
-**Uninstalling deletes your saves.** So never uninstall to update.
+**Uninstalling deletes your saves.** So never uninstall to update. To be safe, make a [backup](guide.md#saves).
 
 ## If something goes wrong
 
@@ -38,7 +38,9 @@ Install the new version over the old one. Your saves and settings stay. Sometime
 | The app may no longer read your file | You turned off **All files access**. Turn it on again, or choose the file yourself. |
 | Your disc is another release | Only the World version works. |
 | The build stops | Press **Go on building**. Close other apps if it happens again, because it needs memory. |
-| A black screen after changing **Detail** | Wait. It prepares graphics for a minute or two, once. |
-| Wrong colours or missing things | In **Settings**, switch off **Fast graphics**. Then try another **Graphics driver**. |
+| It stays on **Loading**, or on a black screen, after changing **Detail** | Wait. It prepares graphics for a minute or two, once. |
+| Trees, rocks or barriers are missing at first | Normal the first time on a track. They fill in over about half a minute, while the game prepares them. |
+| Slow, or too hot | Run the [speed test](guide.md#find-the-best-quality-for-your-device), or choose **Low** under **Quality**. |
+| Wrong colours or missing things | In **Settings**, switch off **Fast graphics**. Then try another **Graphics driver**, on the same page. |
 
-Still stuck? **Game log** in the app shows what happened and can share it. Read it first, because it names your disc's file. Then [open an issue](https://github.com/itchyparrot53/untamed-recomp/issues/new/choose).
+Still stuck? Press **Game logs** on the main screen, then **Support pack**, and choose **Save to Downloads**. Then [open an issue](https://github.com/itchyparrot53/untamed-recomp/issues/new/choose) and add the zip. Issues are public, and the zip names your disc's file and where it is. [What is in it](guide.md#support-pack)

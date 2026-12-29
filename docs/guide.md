@@ -36,8 +36,10 @@ Changes on the main screen count from the next start of the game. The menu in th
 
 | Setting | What it does |
 |---|---|
+| Quality | Low, Medium, High or Best. Sets the others for you, except frames and colours. |
 | Most frames per second | 30, 40, 60 or 120. Fewer keeps the device cooler and the battery longer. |
-| Detail | How many times the console's pixels are drawn. 2 and 4 look much better and are slower. After a change, the first start is black for a minute or two. |
+| Detail | How many times the console's pixels are drawn. 2 and 4 look much better and are slower. After a change, the first start takes a minute or two longer. |
+| Trees and grass | How far away they are drawn, in percent. Fewer make the game faster. Counts from the next track. |
 | Cleaner edges on the screen | Enlarges the picture along its edges instead of just stretching it. Costs almost nothing. |
 | Vivid colours | A little more contrast and colour than the console had. |
 | Smooth edges | Softens jagged lines. Costs a little speed. |
@@ -45,16 +47,35 @@ Changes on the main screen count from the next start of the game. The menu in th
 | Show the frame rate | A small number at the top of the game. |
 | Keep memory low | Lets go of graphics the game has not used for a while. Leave it on unless you have memory to spare. |
 | Fast graphics | Leave it on. Switch it off only if something in the picture is wrong. |
+| Moving main screen | Dust, lights and the exhaust behind the app's main screen. It stops when the game starts. |
+| Menu clicks | A quiet click as you move through the app. Silent when your device is. |
 
 [From rough to crisp](picture.md) explains what Detail and Cleaner edges do.
 
 **Too hot?** Choose 30 or 40 frames per second first. It helps more than anything else.
 
+### The four qualities
+
+| Quality | Detail | Trees and grass | Same ride on an AYN Thor |
+|---|---|---|---|
+| Low | 1 | 40 | 46 frames per second |
+| Medium | 1 | 70 | 42 |
+| High | 2 | 100 | 25 |
+| Best | 4 | 100 | 15 |
+
+### Find the best quality for your device
+
+1. Go into any event or free ride, best on a track you have ridden before. One with other riders tells most.
+2. Open the menu in the game and choose **Speed test**, then **Start**.
+3. Ride as you always do, for 25 seconds.
+
+It tells you how fast the game ran, and suggests one quality for the best looks and one for the best speed. Choose one, or keep yours. The numbers for the other qualities are estimates, based on measurements on an AYN Thor.
+
 ## Graphics driver
 
 The driver turns the game's drawing into work for the graphics chip. Another one can be much faster, or worse. On an AYN Thor its own was the fastest, so start with that, and try one race with each.
 
-You can get a Turnip driver in one press, or add one from a `.zip` file. The app gets it from its maker's page. If the game doesn't start with it, choose **The phone's own driver** again.
+Open **Settings** and press the button under **Graphics driver**. You can get a Turnip driver in one press, or add one from a `.zip` file. The app gets it from its maker's page. If the game doesn't start with it, choose **The phone's own driver** again.
 
 ## Cheats
 
@@ -83,8 +104,30 @@ Before it changes anything, the app copies your save to `untamed/before-cheats` 
 
 Once a day, the app asks GitHub for its newest version and tells you if there is a newer one. It sends nothing about you or your device, and installs nothing by itself. You can switch this off, or look at once, at the end of **Settings**.
 
+## Support pack
+
+Something went wrong? Press **Game logs** on the main screen, then **Support pack**, soon after it happened. It makes one zip file, which you can save to Downloads or share.
+
+| In it | Not in it |
+|---|---|
+| Your device, Android version, memory and free space | Your disc or the built game |
+| The app's settings, cheats and last speed test, and how long you have played | Your save |
+| The logs of the last five times you played | Your accounts or any other file of yours |
+| How the game ended, and what Android noted about it | |
+| The name, place and size of your disc image | |
+
+The app sends nothing by itself. You can open the zip and read it all first: it's plain text.
+
 ## Saves
 
 The game saves by itself, in the app's own folder: `Android/data/com.untamed.recomp/files/untamed/user`. Android hides that folder from most file apps, but you can copy it with a computer over USB.
 
 Updating keeps your saves. **Uninstalling deletes them.**
+
+### Back up and restore
+
+Press **Saves** on the main screen. If the game is running, exit it first.
+
+- **Back up now** puts your progress in one small file, wherever you choose. The app reads it back to check that it is whole.
+- **Restore a backup** checks the file first, and then puts it in the place of the saves on this device. It works on another device too.
+- **Changed your mind?** The app keeps the saves that a restore replaced. **Bring back the saves from before the last restore** swaps them.

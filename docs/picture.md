@@ -31,9 +31,9 @@ This is the big one. Enlarging can't bring back what was never drawn, so the app
 
 | Detail | What is drawn | On an AYN Thor |
 |---|---|---|
-| 1 | 1280 × 720, like the console | About 33 frames per second in our test ride |
-| 2 | 1280 × 1440 | About 24 in the same ride |
-| 4 | 2560 × 1440 | Not measured yet |
+| 1 | 1280 × 720, like the console | About 42 frames per second in our test ride |
+| 2 | 1280 × 1440 | About 25 in the same ride |
+| 4 | 2560 × 1440 | About 15 in the same ride |
 
 **It starts at 1,** because that's the fastest. For the crisp picture, choose 2 or 4 under **Settings → Detail**. The first start after that is black for a minute or two.
 

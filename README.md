@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/brand/readme-hero.webp" width="100%" alt="Untamed Recompiled. A truck jumps over a desert at sunset. Your disc. Your handheld. No emulator." />
+<img src="docs/brand/readme-hero.webp" width="100%" alt="Untamed Recompiled. A motocross bike, an ATV and a buggy in a desert at sunset. Your disc. Your handheld. No emulator." />
 
 ![Status](https://img.shields.io/badge/status-early%20version-c4161c?style=for-the-badge&labelColor=1d1d1e)
 ![CI](https://img.shields.io/github/actions/workflow/status/itchyparrot53/untamed-recomp/ci.yml?branch=main&style=for-the-badge&label=CI&color=c4161c&labelColor=1d1d1e)
@@ -58,18 +58,22 @@ then you play. It isn't an emulator.
   device's processor.
 - **Yours.** Built from your disc, on your device. The disc is only ever read.
 - **Self-contained.** The app has its own C++ compiler inside, and is still only
-  47 MB.
+  48 MB.
 - **Sharper, if you like.** Draw 2 or 4 times the console's pixels.
+- **Quality in one choice.** Low, Medium, High or Best. A speed test in the game
+  suggests the right one for your device.
 - **Cooler, if you like.** Hold it at 30 or 40 frames and save the battery.
 - **Your driver.** Use your device's own, or get a Turnip driver in one press.
 - **Yours to adjust.** A menu over the game: picture, sound, controls, cheats, exit.
 - **Unlockable.** Everything in the shop, money, hidden gold vehicles, all series, and
   the game's own cheat codes, as switches.
+- **Safe.** Back up your save to one file, and bring it back here or on another
+  device.
 - **Private.** No accounts and no tracking. It goes online to fetch a driver
   when you ask, and once a day to look for a newer version. You can turn that off.
 
 <div align="center">
-  <img src="docs/images/main.webp" alt="The main screen: a large Play button, the disc, controls, saves and settings, cheats, and a truck jumping over a desert" width="100%" />
+  <img src="docs/images/main.webp" alt="The main screen: a large Play button, the disc, controls, saves and settings, cheats, and a motocross bike, an ATV and a buggy at sunset" width="100%" />
 </div>
 
 ## From rough to crisp
@@ -88,7 +92,7 @@ be drawn with 2 or 4 times the console's pixels.
 <summary><strong>More screenshots</strong></summary>
 
 <img src="docs/images/setup.webp" alt="Step 1 of 4: find your disc image" width="100%" />
-<img src="docs/images/settings.webp" alt="The settings: most frames per second, detail, and cleaner edges" width="100%" />
+<img src="docs/images/settings.webp" alt="The settings: quality from Low to Best, and the graphics driver" width="100%" />
 
 </details>
 
@@ -103,17 +107,22 @@ Android 13).
 | | |
 | --- | --- |
 | **Menus** | 60 frames per second |
-| **Free ride** | About 35 to 60, depending on the place |
-| **Detail at 2** | About 24, and it looks clearly better |
+| **Free ride, Low** | 46 frames per second |
+| **Free ride, Medium** | 42 |
+| **Free ride, High** | 25, and it looks clearly better |
+| **Free ride, Best** | 15, so it needs a faster device |
+
+The free rides are all the same one, at Clearwater, with no limit on the frames.
+Other places are faster or slower.
 
 Menus and free ride have been played on the device. A whole race with saving has
 been played with the PC build of the same code. **Not tested on a device yet:** a
-whole race, career, long sessions, split screen and system link. Also what is new in
-1.1.0: the menu in the game, the on-screen controls, the new cheats and the search for
-your disc image. Those were tried on a PC and a virtual device.
+whole race, career, long sessions, split screen, system link and the on-screen
+controls.
 
-The first start, and each new track, may stutter while graphics are prepared.
-That happens once.
+The first time you ride on a track, some scenery fills in over about half a minute
+while its graphics are prepared. That can include rocks and barriers. It happens once
+for each track, and again after you change the detail.
 
 </details>
 
@@ -122,8 +131,10 @@ That happens once.
 
 | Setting | What it does |
 | --- | --- |
+| **Quality** | Low, Medium, High or Best. Sets most of the others for you. |
 | **Most frames per second** | 30, 40, 60 or 120. Fewer keeps the device much cooler. |
 | **Detail** | 1, 2 or 4 times the console's pixels. |
+| **Trees and grass** | How far away they are drawn. Fewer is faster. |
 | **Cleaner edges** | Enlarges the picture along its edges. Costs almost nothing. |
 | **Vivid colours** | A little more contrast and colour than the console had. |
 | **Graphics driver** | Your device's own, or another one. |
