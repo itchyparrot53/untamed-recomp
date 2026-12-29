@@ -1,7 +1,7 @@
 import { check } from './disc.js';
+import { start } from './hero.js';
 
 const $ = id => document.getElementById(id);
-const still = matchMedia('(prefers-reduced-motion: reduce)');
 
 // ---------------------------------------------------------------- the disc check
 
@@ -36,7 +36,6 @@ async function look(file) {
   if (mine === turn) say(...result);
 }
 $('choose').onclick = () => $('file').click();
-$('file').tabIndex = -1;
 $('file').onchange = e => { look(e.target.files[0]); e.target.value = ''; };
 
 // A file dropped beside the box would make the browser open it, so the whole page takes it.
@@ -53,88 +52,37 @@ addEventListener('drop', e => {
   $('check').scrollIntoView({ block: 'nearest' });
 });
 
-// ---------------------------------------------------------------- the jump
+// ---------------------------------------------------------------- the menu on small screens
 
-const RIDES = [['trophy', 'A truck'], ['bike', 'A motocross bike'], ['quad', 'A quad'], ['monster', 'A monster truck'], ['rail', 'A sand rail'], ['racer', 'A buggy']];
-const ride = $('ride'), vehicle = $('vehicle'), canvas = $('dirt'), scene = $('scene'), ink = canvas.getContext('2d');
-let at = 0, busy = false, dirt = [], thrown = 0;
+$('menu').addEventListener('click', e => { if (e.target.closest('a')) $('menu').hidePopover?.(); });
 
-$('next').onclick = async () => {
-  if (busy) return;
-  busy = true;
-  at = (at + 1) % RIDES.length;
-  const [name, words] = RIDES[at], next = new Image(), far = scene.clientWidth / 2 + ride.clientWidth;
-  next.src = `assets/vehicles/${name}.svg`;
-  await next.decode().catch(() => {});
-  if (!still.matches) await ride.animate([{ transform: 'none' }, { transform: `translate(${far * .5}px,-6%) rotate(8deg)`, offset: .5 }, { transform: `translate(${far}px,45%) rotate(24deg)` }], { duration: 550, easing: 'ease-in' }).finished;
-  vehicle.src = next.src;
-  vehicle.width = next.naturalWidth;
-  vehicle.height = next.naturalHeight;
-  vehicle.alt = `${words} jumping over a desert at sunset`;
-  dirt = [];
-  if (still.matches) settle();
-  else {
-    thrown = 70;
-    await ride.animate([{ transform: `translate(${-far}px,90%) rotate(-22deg)` }, { transform: `translate(${-far * .35}px,-4%) rotate(-10deg)`, offset: .55 }, { transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.2,.6,.3,1)' }).finished;
+// ---------------------------------------------------------------- the app's screens
+
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+function show(tab) {
+  for (const t of tabs) {
+    const on = t === tab;
+    t.ariaSelected = String(on);
+    t.tabIndex = on ? 0 : -1;
+    $(t.getAttribute('aria-controls')).hidden = !on;
   }
-  busy = false;
-};
-
-/** Throws a bit of dirt from the back wheel, up and to the left. */
-function throwDirt() {
-  const at = ride.getBoundingClientRect(), b = canvas.getBoundingClientRect(), width = vehicle.offsetWidth, height = vehicle.offsetHeight;
-  const left = at.left - b.left + (at.width - width) / 2, top = at.top - b.top, scale = ride.clientWidth / 480, puff = Math.random() < .3;
-  return {
-    x: left + width * (.2 + Math.random() * .12), y: top + height * (.92 + Math.random() * .12),
-    dx: -(40 + Math.random() * 110) * scale, dy: (puff ? 10 : -50 + Math.random() * 70) * scale,
-    size: (puff ? 9 + Math.random() * 15 : .8 + Math.random() * 2.4) * scale, fall: (puff ? 14 : 150) * scale, puff, age: 0, life: 1.1 + Math.random() * .9,
+  tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+const KEYS = { ArrowRight: at => at + 1, ArrowLeft: at => at - 1, Home: () => 0, End: () => -1 };
+for (const [at, tab] of tabs.entries()) {
+  tab.onclick = () => show(tab);
+  tab.onkeydown = e => {
+    if (!KEYS[e.key]) return;
+    e.preventDefault();
+    const next = tabs.at(KEYS[e.key](at) % tabs.length);
+    show(next);
+    next.focus();
   };
 }
-function move(p, t) { p.age += t; p.dy += p.fall * t; p.x += p.dx * t; p.y += p.dy * t; if (p.puff) p.size += 9 * t; }
-function draw() {
-  const w = scene.clientWidth, h = scene.clientHeight, k = Math.min(devicePixelRatio, 2);
-  if (canvas.width !== Math.round(w * k) || canvas.height !== Math.round(h * k)) { canvas.width = Math.round(w * k); canvas.height = Math.round(h * k); }
-  ink.setTransform(k, 0, 0, k, 0, 0);
-  ink.clearRect(0, 0, w, h);
-  for (const p of dirt) {
-    const left = 1 - p.age / p.life;
-    if (p.puff) {
-      const g = ink.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size);
-      g.addColorStop(0, `rgb(92 62 26/${.42 * left})`);
-      g.addColorStop(1, 'rgb(92 62 26/0)');
-      ink.fillStyle = g;
-    } else ink.fillStyle = `rgb(26 16 8/${Math.min(1, left * 2)})`;
-    ink.beginPath();
-    ink.arc(p.x, p.y, p.size, 0, 7);
-    ink.fill();
-  }
-}
-/** One picture of the dirt in the air, for people who don't want things to move. */
-function settle() {
-  dirt = Array.from({ length: 90 }, () => { const p = throwDirt(), t = Math.random() * p.life * .9; for (let i = 0; i < 20; i++) move(p, t / 20); return p; });
-  draw();
-}
 
-let before = 0, frame = 0, seen = false;
-function tick(now) {
-  const t = Math.min(.05, (now - before) / 1000);
-  before = now;
-  thrown += t * 42;
-  for (; thrown >= 1; thrown--) dirt.push(throwDirt());
-  for (const p of dirt) move(p, t);
-  dirt = dirt.filter(p => p.age < p.life);
-  draw();
-  frame = requestAnimationFrame(tick);
-}
-function run() {
-  cancelAnimationFrame(frame);
-  if (still.matches) return settle();
-  if (seen && !document.hidden) { before = performance.now(); frame = requestAnimationFrame(tick); }
-}
-new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(); }).observe(scene);
-document.addEventListener('visibilitychange', run);
-still.addEventListener('change', () => { dirt = []; run(); });
-addEventListener('resize', () => { if (still.matches) settle(); });
+// ---------------------------------------------------------------- before and after
+
+$('compareAt').oninput = e => $('compare').style.setProperty('--at', `${e.target.value}%`);
 
 // ---------------------------------------------------------------- the right words for this device
 
@@ -144,3 +92,6 @@ else if (/iPhone|iPad/.test(agent) || (/Mac/.test(agent) && navigator.maxTouchPo
 else if (!android) $('where').textContent = 'Open this page on your handheld, or download it here and copy it over.';
 
 document.documentElement.classList.add('ready');
+
+// Last, so that everything else works on a device that can't draw it.
+if (!start($('scene'), $('handheld'))) $('handheld').hidden = true;
