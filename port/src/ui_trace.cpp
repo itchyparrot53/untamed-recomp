@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cstdlib>
+#include <cstring>
 #include <mutex>
 #include <string>
 #include <unordered_map>
@@ -12,6 +13,7 @@
 #include <rex/logging/log_category.h>
 #include <rex/ppc/hook.h>
 
+#include "app_layer.h"
 #include "cheats.h"
 #include "generated/default/untamed_funcs.h"
 #ifdef UNTAMED_PHONE_ENGINE
@@ -49,6 +51,9 @@ bool Changed(const std::string& key, const std::string& value) {
 // SetInt(registry, name, value)
 REX_EXTERN(__imp__sub_823014F0);
 REX_HOOK_RAW(sub_823014F0) {
+  if (ctx.r4.u32 >= 0x10000 && !std::strcmp(reinterpret_cast<const char*>(base + ctx.r4.u32), "InRealWorld")) {
+    untamed::SetOnTrack(ctx.r5.s32 != 0);
+  }
   if (Tracing()) {
     auto name = Text(base, ctx.r4.u32), value = std::to_string(ctx.r5.s32);
     if (Changed("w" + name, value)) REXLOG_INFO("ui: {} := {}", name, value);
@@ -59,6 +64,9 @@ REX_HOOK_RAW(sub_823014F0) {
 // SetText(registry, name, text)
 REX_EXTERN(__imp__sub_82301480);
 REX_HOOK_RAW(sub_82301480) {
+  if (ctx.r4.u32 >= 0x10000 && !std::strcmp(reinterpret_cast<const char*>(base + ctx.r4.u32), "RealWorldLocation")) {
+    REXLOG_INFO("app: the track is {}", Text(base, ctx.r5.u32));
+  }
   if (Tracing()) {
     auto name = Text(base, ctx.r4.u32), value = Text(base, ctx.r5.u32);
     if (Changed("w" + name, value)) REXLOG_INFO("ui: {} := '{}'", name, value);

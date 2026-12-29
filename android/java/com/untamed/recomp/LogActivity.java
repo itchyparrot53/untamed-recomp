@@ -13,7 +13,7 @@ import java.io.IOException;
 import java.io.RandomAccessFile;
 import java.nio.charset.StandardCharsets;
 
-/** The end of the last run's log, and a way to share it. */
+/** The end of the last run's log, a way to share it, and the way to the support pack. */
 public final class LogActivity extends Activity {
     /** What fits well into a message to another app. */
     private static final int SHOWN = 60000;
@@ -24,10 +24,10 @@ public final class LogActivity extends Activity {
         LinearLayout page = Ui.column(this);
         int side = Ui.dp(this, 32);
         page.setPadding(side, Ui.dp(this, 20), side, Ui.dp(this, 14));
-        page.addView(Ui.heading(this, "Game log"));
+        page.addView(Ui.heading(this, "Game logs"));
         String text = read(Prefs.lastLog(this));
         page.addView(Ui.text(this, text == null ? "There is no log yet. It is written while the game runs."
-                : "The end of the last run. Read it before you share it: it names your disc image's file.", 14, Ui.TEXT), Ui.wide(this, 4));
+                : "The end of the last run. Read it before you share it: it names your disc image's file. To report a problem, a support pack is better: it has this and the rest in one zip.", 14, Ui.TEXT), Ui.wide(this, 4));
         ScrollView scroll = new ScrollView(this);
         if (text != null) {
             TextView log = Ui.text(this, text, 10, Ui.TEXT);
@@ -44,16 +44,19 @@ public final class LogActivity extends Activity {
         page.addView(scroll, rest);
         LinearLayout buttons = Ui.row(this);
         byte[] report = Prefs.readAll(GameBuild.reportFile(this));
+        addButton(buttons, "Support pack", () -> startActivity(new Intent(this, SupportActivity.class)));
         if (text != null) {
-            buttons.addView(Ui.secondary(this, "Share", () -> share(report == null ? text : new String(report, StandardCharsets.UTF_8) + "\n" + text)), new LinearLayout.LayoutParams(0, Ui.WRAP, 1));
+            addButton(buttons, "Share this log", () -> share(report == null ? text : new String(report, StandardCharsets.UTF_8) + "\n" + text));
         }
-        LinearLayout.LayoutParams half = new LinearLayout.LayoutParams(0, Ui.WRAP, 1);
-        half.setMarginStart(text == null ? 0 : Ui.dp(this, 10));
-        buttons.addView(Ui.secondary(this, "Back to the main screen", this::finish), half);
+        addButton(buttons, "Back to the main screen", this::finish);
         page.addView(buttons, Ui.wide(this, 10));
-        Backdrop backdrop = new Backdrop(this, false);
-        backdrop.addView(page, Ui.MATCH, Ui.MATCH);
-        Ui.show(this, backdrop);
+        Ui.showPage(this, page);
+    }
+
+    private void addButton(LinearLayout row, String name, Runnable action) {
+        LinearLayout.LayoutParams part = new LinearLayout.LayoutParams(0, Ui.WRAP, 1);
+        part.setMarginStart(row.getChildCount() == 0 ? 0 : Ui.dp(this, 10));
+        row.addView(Ui.secondary(this, name, action), part);
     }
 
     private static String read(File file) {

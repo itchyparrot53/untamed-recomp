@@ -1,7 +1,7 @@
 package com.untamed.recomp;
 
 import android.app.Activity;
-import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Canvas;
@@ -15,19 +15,23 @@ import android.graphics.Rect;
 import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
+import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 /**
- * The look that every screen shares, after the game's own: race red, gold for what is chosen, steel, cut corners and
- * slanted letters. The colours were measured on the disc's banner and in the game's menus. Nothing here is the game's art.
+ * The look that every screen shares, after the game's own: race red, gold for what is chosen, dark earth, cut corners
+ * and slanted letters. The colours were measured on the disc's banner and in the game's menus. Nothing here is the game's art.
  */
 final class Ui {
     static final int COAL = 0xFF0E0D0D;
@@ -37,11 +41,12 @@ final class Ui {
     static final int RED_DARK = 0xFF6A0101;
     static final int GOLD = 0xFFD9A62E;
     static final int GOLD_LIGHT = 0xFFF0CF7C;
+    /** Letters on gold. */
+    static final int INK = 0xFF140D02;
     static final int WHITE = 0xFFFFFFFF;
     static final int TEXT = 0xFFE2E2E2;
     static final int QUIET = 0xFFB4B7B9;
     static final int WARNING = 0xFFFFC04D;
-    static final int STEEL = 0xFF585959;
     static final int CHROME = 0xFFA5A8AA;
 
     static final int MATCH = ViewGroup.LayoutParams.MATCH_PARENT;
@@ -102,14 +107,106 @@ final class Ui {
         return params;
     }
 
-    /** Shows a question. The words of a question keep the system's letters unless they are told, whatever the theme says. */
-    static AlertDialog ask(AlertDialog.Builder question) {
-        AlertDialog shown = question.show();
-        TextView words = shown.findViewById(android.R.id.message);
-        if (words != null) {
-            words.setTypeface(words(shown.getContext()));
+    /** One answer to a question: its words and what it does, or null for nothing. */
+    static final class Answer {
+        private final String words;
+        private final Runnable action;
+
+        Answer(String words, Runnable action) {
+            this.words = words;
+            this.action = action;
         }
-        return shown;
+    }
+
+    /** Asks over the darkened screen, on a dark plate. The first answer is the one to expect. Back is the last one, which should do nothing. */
+    static Dialog ask(Activity activity, String title, String sentence, Answer... answers) {
+        Dialog dialog = new Dialog(activity, R.style.Question);
+        LinearLayout page = column(activity);
+        int side = dp(activity, 24);
+        page.setPadding(side, dp(activity, 18), side, side);
+        page.setBackground(new Plate(activity, 14, GOLD, 1, 0xFC221B18, 0xFC100D0C));
+        TextView head = heading(activity, title);
+        head.setTextSize(22);
+        page.addView(head);
+        page.addView(text(activity, sentence, 15, TEXT), wide(activity, 8));
+        Button first = null;
+        for (Answer answer : answers) {
+            Runnable press = () -> {
+                dialog.dismiss();
+                if (answer.action != null) {
+                    answer.action.run();
+                }
+            };
+            Button button = secondary(activity, answer.words, press);
+            button.setMinHeight(dp(activity, 44));
+            page.addView(button, wide(activity, first == null ? 16 : 5));
+            first = first == null ? button : first;
+        }
+        ScrollView scroll = new ScrollView(activity);
+        scroll.setFocusable(false);
+        scroll.addView(page);
+        dialog.setContentView(scroll);
+        dialog.setTitle(title);
+        Window window = dialog.getWindow();
+        window.setLayout(Math.min(dp(activity, 520), activity.getResources().getDisplayMetrics().widthPixels * 9 / 10), WRAP);
+        window.setDimAmount(0.7f);
+        // The bars stay hidden: a window that takes the focus would bring them back.
+        window.setFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
+        dialog.show();
+        WindowInsetsController bars = window.getInsetsController();
+        if (bars != null) {
+            bars.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            bars.hide(WindowInsets.Type.systemBars());
+        }
+        window.clearFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
+        if (first != null) {
+            first.requestFocus();
+        }
+        return dialog;
+    }
+
+    /** A page with the bar at its foot that says what the buttons do. */
+    static Backdrop showPage(Activity activity, View content) {
+        LinearLayout screen = column(activity);
+        screen.addView(content, new LinearLayout.LayoutParams(MATCH, 0, 1));
+        LinearLayout bar = row(activity);
+        int side = dp(activity, 32);
+        bar.setPadding(side, 0, side, 0);
+        bar.setBackground(new Plate(activity, 0, 0, 0, 0xF01B1513, 0xFF080707));
+        bar.addView(new View(activity), new LinearLayout.LayoutParams(0, 1, 1));
+        bar.addView(hint(activity, "B", "Back", activity::onBackPressed));
+        bar.addView(hint(activity, "A", "Select", null));
+        screen.addView(bar, new LinearLayout.LayoutParams(MATCH, dp(activity, 34)));
+        Backdrop backdrop = new Backdrop(activity, false);
+        backdrop.addView(screen, MATCH, MATCH);
+        backdrop.foot = bar;
+        show(activity, backdrop);
+        return backdrop;
+    }
+
+    /** A controller's button and what it does. One with an action can be touched too, and is nothing for the controller's cross. */
+    static View hint(Context context, String button, String does, Runnable action) {
+        LinearLayout row = row(context);
+        row.setPadding(dp(context, 18), 0, 0, 0);
+        TextView letter = text(context, button, 12, INK);
+        letter.setTypeface(wordsBold(context));
+        letter.setGravity(Gravity.CENTER);
+        GradientDrawable dot = new GradientDrawable();
+        dot.setShape(GradientDrawable.OVAL);
+        dot.setColor(button.equals("A") ? GOLD : CHROME);
+        letter.setBackground(dot);
+        row.addView(letter, new LinearLayout.LayoutParams(dp(context, 20), dp(context, 20)));
+        TextView words = text(context, does, 13, WHITE);
+        words.setAllCaps(true);
+        words.setTypeface(slanted(context));
+        words.setPadding(dp(context, 7), 0, 0, 0);
+        row.addView(words, new LinearLayout.LayoutParams(WRAP, WRAP));
+        if (action != null) {
+            row.setMinimumHeight(dp(context, 34));
+            row.setOnClickListener(view -> action.run());
+            row.setFocusable(false);
+        }
+        return row;
     }
 
     /** The letters are Saira, squared like those of the game's menus: upright for words, slanted for labels, heavy for titles. */
@@ -138,9 +235,8 @@ final class Ui {
         button.setLetterSpacing(0.04f);
         button.setShadowLayer(1, 0, dp(context, 1.5f), Color.BLACK);
         button.setMinHeight(dp(context, 64));
-        int[] red = {RED_LIGHT, RED, RED_DEEP, RED_DARK};
-        button.setBackground(states(new Plate(context, 12, CHROME, 1, red), new Plate(context, 12, WHITE, 3, red),
-                new Plate(context, 12, WHITE, 3, RED, RED_DEEP, RED_DARK, 0xFF460000)));
+        button.setBackground(states(new Plate(context, 12, 0xFFE8323A, 1, 0xFFD01A20, 0xFFA30E13), new Plate(context, 12, GOLD_LIGHT, 3, RED_LIGHT, 0xFFB81219),
+                new Plate(context, 12, GOLD_LIGHT, 3, RED_DEEP, RED_DARK)));
         return button;
     }
 
@@ -150,9 +246,9 @@ final class Ui {
         button.setTextColor(WHITE);
         button.setTextSize(15);
         button.setMinHeight(dp(context, 50));
-        button.setBackground(states(new Plate(context, 9, STEEL, 1, 0xF23C3D3E, 0xF2303131, 0xF2262727, 0xF21C1C1D),
-                new Plate(context, 9, WHITE, 2, 0xFF585959, 0xFF4A4B4C, 0xFF3A3B3C, 0xFF2F2F2F),
-                new Plate(context, 9, GOLD, 2, 0xFF2F2F2F, 0xFF262727, 0xFF1C1C1D, 0xFF141414)));
+        button.setBackground(states(new Plate(context, 9, 0xFF5A4A40, 1, 0xD92A2320, 0xD9171311),
+                new Plate(context, 9, GOLD_LIGHT, 2, 0xFF5B4021, 0xFF38260F),
+                new Plate(context, 9, GOLD, 2, 0xFF2C1E0C, 0xFF1C1307)));
         return button;
     }
 
@@ -160,42 +256,42 @@ final class Ui {
     static void choose(Button button, boolean chosen) {
         Context context = button.getContext();
         Button plain = secondary(context, "", () -> { });
-        button.setTextColor(chosen ? 0xFF140D02 : QUIET);
+        button.setTextColor(chosen ? INK : QUIET);
         button.setTypeface(chosen ? wordsBold(context) : words(context));
-        button.setBackground(chosen ? states(new Plate(context, 9, 0xFFF6E08A, 1, 0xFFF0CF7C, GOLD, 0xFFC08F20, 0xFFA87C16),
-                new Plate(context, 9, WHITE, 3, 0xFFF6E08A, 0xFFE2B443, GOLD, 0xFFB0841C), new Plate(context, 9, WHITE, 3, GOLD, 0xFFA87C16)) : plain.getBackground());
+        button.setBackground(chosen ? states(new Plate(context, 9, GOLD_LIGHT, 1, 0xFFE4B441, 0xFFC99526),
+                new Plate(context, 9, WHITE, 3, 0xFFF0C558, GOLD), new Plate(context, 9, WHITE, 3, GOLD, 0xFFA87C16)) : plain.getBackground());
     }
 
     /** One line of the menu. The chosen one is gold, as in the game. */
     static Button entry(Context context, CharSequence what, Runnable action) {
         Button button = button(context, what, action);
         int[][] when = {{android.R.attr.state_pressed}, {android.R.attr.state_focused}, {}};
-        button.setTextColor(new ColorStateList(when, new int[] {0xFF140D02, 0xFF140D02, WHITE}));
+        button.setTextColor(new ColorStateList(when, new int[] {INK, INK, WHITE}));
         button.setTextSize(15);
         button.setTypeface(wordsBold(context));
         button.setLetterSpacing(0.02f);
         button.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
         button.setPadding(dp(context, 14), 0, dp(context, 12), 0);
         button.setMinHeight(dp(context, 34));
-        button.setBackground(states(new Plate(context, 7, 0, 0, 0, 0), new Plate(context, 7, WHITE, 1.5f, 0xFFF6E08A, GOLD, 0xFFA87C16),
-                new Plate(context, 7, WHITE, 1.5f, GOLD, 0xFFA87C16, 0xFF8B6200)));
+        button.setBackground(states(new Plate(context, 7, 0, 0, 0, 0), new Plate(context, 7, 0, 0, 0xFFF0C558, GOLD),
+                new Plate(context, 7, 0, 0, GOLD, 0xFFB5871D)));
         return button;
     }
 
     /** Behind one line of the game's menu: gold for the chosen one. */
     static Drawable line(Context context) {
         StateListDrawable states = new StateListDrawable();
-        states.addState(new int[] {android.R.attr.state_pressed}, new Plate(context, 7, WHITE, 1.5f, GOLD, 0xFFA87C16, 0xFF8B6200));
-        states.addState(new int[] {android.R.attr.state_selected}, new Plate(context, 7, WHITE, 1.5f, 0xFFF6E08A, GOLD, 0xFFA87C16));
-        states.addState(new int[] {}, new Plate(context, 7, 0, 0, 0x33FFFFFF, 0x1AFFFFFF));
+        states.addState(new int[] {android.R.attr.state_pressed}, new Plate(context, 7, 0, 0, GOLD, 0xFFB5871D));
+        states.addState(new int[] {android.R.attr.state_selected}, new Plate(context, 7, 0, 0, 0xFFF0C558, GOLD));
+        states.addState(new int[] {}, new Plate(context, 7, 0, 0, 0x8C1C1613, 0x8C120F0D));
         return states;
     }
 
     static Drawable card(Context context) {
-        return new Plate(context, 10, STEEL, 1, 0xE61A1A1B, 0xE6121213);
+        return new Plate(context, 10, 0xFF5A4A40, 1, 0xE6211A17, 0xE6110E0C);
     }
 
-    /** A plate with two cut corners, its colours from top to bottom. Four colours make the edge of a gloss in the middle. */
+    /** A plate with two cut corners, its colours from top to bottom. */
     private static final class Plate extends Drawable {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Path path = new Path();
@@ -233,8 +329,7 @@ final class Ui {
             Rect bounds = getBounds();
             paint.setStyle(Paint.Style.FILL);
             paint.setColor(Color.BLACK);
-            paint.setShader(new LinearGradient(0, bounds.top, 0, bounds.bottom, colors,
-                    colors.length == 4 ? new float[] {0, 0.49f, 0.5f, 1} : null, Shader.TileMode.CLAMP));
+            paint.setShader(new LinearGradient(0, bounds.top, 0, bounds.bottom, colors, null, Shader.TileMode.CLAMP));
             canvas.drawPath(path, paint);
             paint.setShader(null);
             if (line != 0) {
@@ -268,7 +363,12 @@ final class Ui {
         button.setStateListAnimator(null);
         button.setMinHeight(0);
         button.setMinimumHeight(0);
-        button.setOnClickListener(view -> action.run());
+        // The app's own click instead of the system's.
+        button.setSoundEffectsEnabled(false);
+        button.setOnClickListener(view -> {
+            Clicks.press(context);
+            action.run();
+        });
         return button;
     }
 
@@ -288,6 +388,12 @@ final class Ui {
             return insets;
         });
         activity.setContentView(content);
+        Clicks.prepare(activity);
+        content.getViewTreeObserver().addOnGlobalFocusChangeListener((from, to) -> {
+            if (from != null && to != null && !content.isInTouchMode() && from.isAttachedToWindow()) {
+                Clicks.tick(activity);
+            }
+        });
         activity.getWindow().setDecorFitsSystemWindows(false);
         WindowInsetsController bars = activity.getWindow().getInsetsController();
         if (bars != null) {

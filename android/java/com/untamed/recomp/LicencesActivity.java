@@ -60,9 +60,7 @@ public final class LicencesActivity extends Activity {
         rest.topMargin = Ui.dp(this, 10);
         page.addView(list, rest);
         page.addView(Ui.secondary(this, "Back to the main screen", this::finish), Ui.wide(this, 10));
-        Backdrop backdrop = new Backdrop(this, false);
-        backdrop.addView(page, Ui.MATCH, Ui.MATCH);
-        Ui.show(this, backdrop);
+        Ui.showPage(this, page);
     }
 
     private List<String> read() {

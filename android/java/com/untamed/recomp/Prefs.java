@@ -1,5 +1,6 @@
 package com.untamed.recomp;
 
+import android.app.ActivityManager;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.database.Cursor;
@@ -24,6 +25,9 @@ final class Prefs {
     static final String FAST = "fast";
     static final String UPSCALE = "upscale";
     static final String VIVID = "vivid";
+    /** Of the launcher: the moving picture and the clicks. */
+    static final String MOVING = "moving";
+    static final String CLICKS = "clicks";
     /** The controls on the screen, and where the player put them. */
     static final String TOUCH = "touch";
     private static final String TOUCH_LAYOUT = "touchLayout";
@@ -35,6 +39,9 @@ final class Prefs {
     /** How much is drawn: the console's 1280x720, twice as many pixels, four times as many. */
     static final int[] DETAILS = {1, 2, 4};
     private static final String DETAIL = "detail";
+    private static final String SCENERY = "scenery";
+    private static final String SPEED = "speed";
+    private static final String BACKUP = "lastBackup";
 
     /** The choices for the most frames per second. */
     static final int[] LIMITS = {30, 40, 60, 120};
@@ -78,7 +85,7 @@ final class Prefs {
 
     boolean isOn(String key) {
         return store.getBoolean(key, key.equals(VIBRATION) || key.equals(SAVE_MEMORY) || key.equals(FAST) || key.equals(UPSCALE)
-                || key.equals(UPDATES));
+                || key.equals(UPDATES) || key.equals(MOVING) || key.equals(CLICKS));
     }
 
     void setOn(String key, boolean on) {
@@ -100,6 +107,31 @@ final class Prefs {
 
     void setDetail(int times) {
         store.edit().putInt(DETAIL, times).commit();
+    }
+
+    /** How far away trees and grass are drawn, in percent of what the game wants. */
+    int scenery() {
+        return store.getInt(SCENERY, (detail() > 1 ? Quality.HIGH : Quality.MEDIUM).scenery);
+    }
+
+    void setScenery(int percent) {
+        store.edit().putInt(SCENERY, percent).commit();
+    }
+
+    /** What the last speed test found, or null. */
+    Quality.Speed speed() {
+        return Quality.Speed.parse(store.getString(SPEED, ""));
+    }
+
+    void setSpeed(Quality.Speed speed) {
+        store.edit().putString(SPEED, speed.toString()).commit();
+    }
+
+    /** Everything that is stored, for the support pack. Where the disc image lies is left out. */
+    java.util.Map<String, ?> all() {
+        java.util.Map<String, Object> all = new java.util.HashMap<>(store.getAll());
+        all.remove(DISC);
+        return all;
     }
 
     /** The id of the graphics driver, empty for the phone's own. */
@@ -197,7 +229,9 @@ final class Prefs {
         }
         // Ten seconds between the lines of the game log that say what a frame costs.
         list.add("--gpu.vulkan.work_report_seconds=" + REPORT_SECONDS);
-        list.add("--log.flush=true");
+        // New things in the picture may come a moment late, but the picture does not stand still for them.
+        list.add("--gpu.vulkan.async_hold_milliseconds=" + 30);
+        list.add("--gpu.vulkan.log_stops_milliseconds=" + 150);
         return list;
     }
 
@@ -269,31 +303,12 @@ final class Prefs {
         return null;
     }
 
-    static File wallpaper(Context context) {
-        return new File(context.getFilesDir(), "wallpaper.png");
-    }
-
     /** The whole file, or null. */
     static byte[] readAll(File file) {
         try {
             return java.nio.file.Files.readAllBytes(file.toPath());
         } catch (IOException e) {
             return null;
-        }
-    }
-
-    /** Keeps the pictures of the player's disc that the screens show. A disc without them is as good. */
-    static void keepPictures(Context context, Disc disc) {
-        try {
-            keep(wallpaper(context), disc.wallpaper());
-        } catch (IOException e) {
-            android.util.Log.w("untamed", "no pictures", e);
-        }
-    }
-
-    private static void keep(File file, byte[] data) throws IOException {
-        if (data != null) {
-            java.nio.file.Files.write(file.toPath(), data);
         }
     }
 
@@ -319,5 +334,31 @@ final class Prefs {
     /** Left by a game that ended to be started again. */
     static File restartMark(Context context) {
         return new File(context.getFilesDir(), "restart");
+    }
+
+    static Saves saves(Context context) {
+        return new Saves(new File(context.getExternalFilesDir(null), "untamed/user"));
+    }
+
+    static Played played(Context context) {
+        return new Played(new File(context.getFilesDir(), "played"));
+    }
+
+    static boolean isGameRunning(Context context) {
+        for (ActivityManager.RunningAppProcessInfo process : context.getSystemService(ActivityManager.class).getRunningAppProcesses()) {
+            if (process.processName.endsWith(":game")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** When the player last made a backup of the saves, or 0. */
+    long lastBackup() {
+        return store.getLong(BACKUP, 0);
+    }
+
+    void setLastBackup(long time) {
+        store.edit().putLong(BACKUP, time).commit();
     }
 }

@@ -1,7 +1,8 @@
-// Tests the website's disc check with small made-up images, and that it looks for the same disc as the app.
+// Tests the website: that the pages are whole, and its disc check, with small made-up images. It has to look for the same
+// disc as the app.
 //     node scripts/test-site.mjs [your.iso]
 // With your own disc image, which is only read, it also tests that one, and one cut short.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { open } from 'node:fs/promises';
 import { check } from '../site/disc.js';
 
@@ -15,6 +16,25 @@ const site = readFileSync(new URL('site/disc.js', root), 'utf8');
 for (const constant of [/XEX_SHA256 = ["']([0-9a-f]{64})/, /TITLE_ID = (\w+)/, /GAME_OFFSETS = [{[](.+)[}\]];/]) {
   expect(`same as the app: ${constant.source.split(' ')[0]}`, app.match(constant)[1] === site.match(constant)[1]);
 }
+
+// The pages. Their rules for the browser forbid styles and scripts inside them, so one that slips in would just not work.
+const all = pattern => text => [...text.matchAll(pattern)].map(m => m[1]);
+const page = readFileSync(new URL('site/index.html', root), 'utf8'), ids = all(/\bid="([^"]+)"/g)(page);
+const files = new Set(all(/\b(?:src|srcset|href)="([^":#]+)"/g)(page).filter(f => f !== './'));
+for (const f of all(/url\("([^"]+)"\)/g)(readFileSync(new URL('site/style.css', root), 'utf8'))) files.add(f);
+const missing = [...files].filter(f => !existsSync(new URL(`site/${f}`, root)));
+const lost = [...all(/href="#([^"]+)"/g)(page), ...all(/(?:aria-controls|aria-labelledby|popovertarget)="([^"]+)"/g)(page)].filter(id => !ids.includes(id));
+const used = [...files, 'assets/share.png', 'assets/fonts/LICENSE.txt'];
+const unused = readdirSync(new URL('site/assets/', root), { recursive: true, withFileTypes: true }).filter(f => f.isFile())
+  .map(f => `${f.parentPath ?? f.path}/${f.name}`.replaceAll('\\', '/').replace(/^.*?\/site\//, '').replaceAll('//', '/')).filter(f => !used.includes(f));
+expect(`every file is there${missing.length ? `: not ${missing}` : ''}`, !missing.length);
+expect(`every file is used${unused.length ? `: not ${unused}` : ''}`, !unused.length);
+expect(`every link inside the page goes somewhere${lost.length ? `: not ${lost}` : ''}`, !lost.length);
+expect('every name is used once', new Set(ids).size === ids.length);
+expect('no styles or scripts inside the page', !/\sstyle=|\son\w+=|<style|<script(?![^>]*\ssrc=)/.test(page));
+expect('nothing is loaded from elsewhere', !/\b(?:src|srcset)="https?:|<link rel="(?:stylesheet|preload|icon)" href="https?:/.test(page));
+expect('every picture has words and a size', all(/<img ([^>]+)>/g)(page).every(img => / alt="/.test(` ${img}`) && /width="\d+" height="\d+"/.test(img)));
+expect('it names this version', page.includes(`v${readFileSync(new URL('VERSION', root), 'utf8').trim()}<`));
 
 /** A small image with one file. */
 function disc(name, content, listed = content.length) {

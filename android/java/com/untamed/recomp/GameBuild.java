@@ -117,6 +117,17 @@ final class GameBuild {
         }
     }
 
+    /** Which build kit this version of the app has, and which one the built game came from. */
+    static String kitId(Context context) {
+        byte[] id = Prefs.readAll(new File(codeFolder(context), "id"));
+        String built = id == null ? "nothing built" : new String(id, StandardCharsets.UTF_8);
+        try {
+            return readKit(context).getString("id") + ", built from " + built;
+        } catch (IOException | JSONException e) {
+            return "none in this app, built from " + built;
+        }
+    }
+
     static File reportFile(Context context) {
         return new File(context.getExternalFilesDir(null), "game-build-report.txt");
     }

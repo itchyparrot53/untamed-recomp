@@ -45,6 +45,11 @@
             android:screenOrientation="sensorLandscape"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|layoutDirection|locale|keyboard|keyboardHidden|navigation|touchscreen|uiMode|density" />
         <activity
+            android:name=".SavesActivity"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|layoutDirection|locale|keyboard|keyboardHidden|navigation|touchscreen|uiMode|density" />
+        <activity
             android:name=".CheatsActivity"
             android:exported="false"
             android:screenOrientation="sensorLandscape"
@@ -54,6 +59,17 @@
             android:exported="false"
             android:screenOrientation="sensorLandscape"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|layoutDirection|locale|keyboard|keyboardHidden|navigation|touchscreen|uiMode|density" />
+        <activity
+            android:name=".SupportActivity"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|layoutDirection|locale|keyboard|keyboardHidden|navigation|touchscreen|uiMode|density" />
+        <!-- Only the support pack, and only for the app that the player shares it with. -->
+        <provider
+            android:name=".SharedFiles"
+            android:authorities="com.untamed.recomp.shared"
+            android:exported="false"
+            android:grantUriPermissions="true" />
         <activity
             android:name=".LicencesActivity"
             android:exported="false"

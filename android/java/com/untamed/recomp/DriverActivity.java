@@ -38,9 +38,7 @@ public final class DriverActivity extends Activity {
         ScrollView scroll = new ScrollView(this);
         scroll.setFocusable(false);
         scroll.addView(page);
-        Backdrop backdrop = new Backdrop(this, false);
-        backdrop.addView(scroll, Ui.MATCH, Ui.MATCH);
-        Ui.show(this, backdrop);
+        Ui.showPage(this, scroll);
         show();
     }
 
@@ -94,7 +92,7 @@ public final class DriverActivity extends Activity {
                 show();
             }), Ui.wide(this, 8));
         }
-        page.addView(Ui.secondary(this, "Back to the main screen", this::finish), Ui.wide(this, 8));
+        page.addView(Ui.secondary(this, "Back to the settings", this::finish), Ui.wide(this, 8));
         first.requestFocus();
     }
 

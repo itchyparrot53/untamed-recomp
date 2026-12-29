@@ -1,6 +1,7 @@
 #include "app_layer.h"
 
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <cstdlib>
 #include <mutex>
@@ -28,6 +29,8 @@ Clock::time_point g_pressed_at;
 bool g_is_menu_open = false;
 u32 g_changes = 0;
 int g_limit = -1;  // not read yet
+std::atomic<int> g_scenery = -1;  // not read yet
+std::atomic<bool> g_is_on_track = false;
 std::string g_cheats;
 bool g_has_cheats = false;
 
@@ -62,7 +65,9 @@ void SetMenuOpen(bool is_open) {
 }
 
 bool ChangeSetting(std::string_view name, const std::string& value) {
-  if (name == "max_fps" || name == "cheats") {
+  if (name == "scenery") {
+    g_scenery = std::clamp(std::atoi(value.c_str()), 10, 100);
+  } else if (name == "max_fps" || name == "cheats") {
     std::lock_guard guard(g_lock);
     if (name == "cheats") {
       g_cheats = value;
@@ -86,6 +91,24 @@ int FrameLimit() {
   }
   return g_limit;
 }
+
+int SceneryDistance() {
+  int percent = g_scenery;
+  if (percent < 0) {
+    const char* text = std::getenv("UNTAMED_SCENERY");
+    percent = text ? std::clamp(std::atoi(text), 10, 100) : 100;
+    g_scenery = percent;
+  }
+  return percent;
+}
+
+void SetOnTrack(bool is_on_track) {
+  if (g_is_on_track.exchange(is_on_track) != is_on_track) {
+    REXLOG_INFO("app: {}", is_on_track ? "on a track" : "left the track");
+  }
+}
+
+bool IsOnTrack() { return g_is_on_track; }
 
 std::string ChosenCheats() {
   std::lock_guard guard(g_lock);

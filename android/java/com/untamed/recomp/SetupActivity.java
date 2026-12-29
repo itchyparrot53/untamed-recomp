@@ -39,6 +39,8 @@ public final class SetupActivity extends Activity {
 
     private Prefs prefs;
     private Backdrop backdrop;
+    /** What the buttons do. Hidden where every button is only listened to. */
+    private View foot;
     private LinearLayout page;
     private ProgressBar bar;
     private TextView padLine;
@@ -55,7 +57,6 @@ public final class SetupActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         prefs = new Prefs(this);
-        backdrop = new Backdrop(this, false);
         page = Ui.column(this);
         int side = Ui.dp(this, 32);
         page.setPadding(side, Ui.dp(this, 20), side, Ui.dp(this, 20));
@@ -63,8 +64,8 @@ public final class SetupActivity extends Activity {
         scroll.setFillViewport(true);
         scroll.setFocusable(false);
         scroll.addView(page);
-        backdrop.addView(scroll, Ui.MATCH, Ui.MATCH);
-        Ui.show(this, backdrop);
+        backdrop = Ui.showPage(this, scroll);
+        foot = backdrop.foot;
         isChecked = state != null && state.getBoolean(STATE_CHECKED) && prefs.disc() != null;
         if (getIntent().getBooleanExtra(CONTROLS, false)) {
             showControls();
@@ -278,8 +279,7 @@ public final class SetupActivity extends Activity {
             String problem = null;
             try (ParcelFileDescriptor file = Prefs.open(this, disc);
                     FileInputStream stream = new FileInputStream(file.getFileDescriptor())) {
-                Disc checked = Disc.check(stream.getChannel(), percent -> runOnUiThread(() -> bar.setProgress(percent, true)));
-                Prefs.keepPictures(this, checked);
+                Disc.check(stream.getChannel(), percent -> runOnUiThread(() -> bar.setProgress(percent, true)));
             } catch (Disc.DiscException e) {
                 problem = explain(name, disc, e);
             } catch (IOException e) {
@@ -298,7 +298,6 @@ public final class SetupActivity extends Activity {
                 prefs.setDisc(disc, name);
                 getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                 isChecked = true;
-                backdrop.loadArt();
                 showBuild();
             });
         }, "disc check").start();
@@ -334,6 +333,7 @@ public final class SetupActivity extends Activity {
         }
         begin("Step 3 of " + STEPS, "Building the game", "This app holds no game code. It now makes the game for this device from your disc. "
                 + "That takes some minutes and happens once. The device gets warm. You can do something else meanwhile.");
+        showBeside(true);
         bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         bar.setProgressTintList(ColorStateList.valueOf(Ui.GOLD));
         page.addView(bar, Ui.wide(this, 16));
@@ -351,6 +351,13 @@ public final class SetupActivity extends Activity {
             buildButton = null;
         }
         onBuildChanged();
+    }
+
+    /** The words at the left and the loading pictures beside them, for the pages where the player waits. */
+    private void showBeside(boolean isShown) {
+        int side = Ui.dp(this, 32);
+        page.setPadding(side, Ui.dp(this, 20), isShown ? getResources().getDisplayMetrics().widthPixels * 57 / 100 : side, Ui.dp(this, 20));
+        backdrop.showLoading(isShown);
     }
 
     private void startBuild() {
@@ -422,6 +429,7 @@ public final class SetupActivity extends Activity {
         });
         padButton = addSecondary(isAlone ? "Back to the main screen" : "Skip this", this::finishSetup);
         isWaitingForPad = true;
+        foot.setVisibility(View.INVISIBLE);
     }
 
     @Override
@@ -473,6 +481,7 @@ public final class SetupActivity extends Activity {
         begin("Done", "Ready to play",
                 "Keep your .iso file where it is: the game plays from it. The first start and each new track may stutter "
                         + "a little while the graphics are prepared. That happens once.");
+        showBeside(true);
         addPrimary("PLAY", () -> {
             startActivity(new Intent(this, GameActivity.class));
             finish();
@@ -484,6 +493,8 @@ public final class SetupActivity extends Activity {
 
     private void begin(String step, String title, String sentence) {
         isWaitingForPad = false;
+        foot.setVisibility(View.VISIBLE);
+        showBeside(false);
         buildLine = null;
         page.removeAllViews();
         page.addView(Ui.label(this, step));

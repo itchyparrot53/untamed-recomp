@@ -35,8 +35,6 @@ public final class CheatsActivity extends Activity {
         ScrollView scroll = new ScrollView(this);
         scroll.setFocusable(false);
         scroll.addView(page);
-        Backdrop backdrop = new Backdrop(this, false);
-        backdrop.addView(scroll, Ui.MATCH, Ui.MATCH);
-        Ui.show(this, backdrop);
+        Ui.showPage(this, scroll);
     }
 }

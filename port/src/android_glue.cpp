@@ -20,6 +20,10 @@ extern "C" JNIEXPORT void JNICALL Java_com_untamed_recomp_GameActivity_touch(JNI
                      static_cast<i16>(lx), static_cast<i16>(ly), static_cast<i16>(rx), static_cast<i16>(ry)});
 }
 
+extern "C" JNIEXPORT jboolean JNICALL Java_com_untamed_recomp_GameActivity_onTrack(JNIEnv*, jclass) {
+  return untamed::IsOnTrack();
+}
+
 extern "C" JNIEXPORT void JNICALL Java_com_untamed_recomp_GameActivity_menu(JNIEnv*, jclass, jboolean is_open) {
   untamed::SetMenuOpen(is_open);
 }

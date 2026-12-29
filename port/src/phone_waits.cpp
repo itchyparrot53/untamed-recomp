@@ -98,12 +98,13 @@ void ReportThreads() {
 // The processor's cores by speed. Phones have slow cores that Android likes to give to a game's threads, and one or two
 // that are faster than all others.
 struct Cores {
-  cpu_set_t best, good;
+  cpu_set_t best, good, all_but_best;
   int best_count = 0, good_count = 0;
 
   Cores() {
     CPU_ZERO(&best);
     CPU_ZERO(&good);
+    CPU_ZERO(&all_but_best);
     std::vector<std::pair<int, int>> speeds;
     for (int core = 0; core < int(sysconf(_SC_NPROCESSORS_CONF)); ++core) {
       std::ifstream file(std::format("/sys/devices/system/cpu/cpu{}/cpufreq/cpuinfo_max_freq", core));
@@ -115,6 +116,7 @@ struct Cores {
     const int slowest = std::min_element(speeds.begin(), speeds.end())->first;
     if (fastest == slowest) return;
     for (const auto& [speed, core] : speeds) {
+      if (speed != fastest) CPU_SET(core, &all_but_best);
       if (speed == fastest) {
         CPU_SET(core, &best);
         ++best_count;
@@ -129,20 +131,23 @@ struct Cores {
 };
 
 // Gives the thread that reads the console's drawing commands the fastest core for itself, as every frame waits for it,
-// and the game's other threads the fast ones. New threads start where the one that made them is, so this looks again.
+// and the game's other threads the fast ones. The threads that prepare new graphics may use the slow ones too, so that
+// a new track is complete sooner. New threads start where the one that made them is, so this looks again.
 void PlaceThreads() {
   static const Cores cores;
   if (!cores.good_count) return;
-  static std::map<int, bool> placed;
+  static std::map<int, const cpu_set_t*> placed;
   std::error_code error;
   for (const auto& entry : std::filesystem::directory_iterator("/proc/self/task", error)) {
     const int id = std::atoi(entry.path().filename().c_str());
     std::ifstream file(entry.path() / "comm");
     std::string name;
     if (id == getpid() || !std::getline(file, name)) continue;
-    const bool is_drawing = name.starts_with("GPU Commands");
-    if (const auto known = placed.find(id); known != placed.end() && known->second == is_drawing) continue;
-    if (sched_setaffinity(id, sizeof(cpu_set_t), is_drawing ? &cores.best : &cores.good) == 0) placed[id] = is_drawing;
+    const cpu_set_t* const place = name.starts_with("GPU Commands")      ? &cores.best
+                                   : name.starts_with("Vulkan Pipeline") ? &cores.all_but_best
+                                                                          : &cores.good;
+    if (const auto known = placed.find(id); known != placed.end() && known->second == place) continue;
+    if (sched_setaffinity(id, sizeof(cpu_set_t), place) == 0) placed[id] = place;
   }
   static bool is_logged = false;
   if (!is_logged) REXLOG_INFO("cores: {} for drawing, {} for the game", cores.best_count, cores.good_count);

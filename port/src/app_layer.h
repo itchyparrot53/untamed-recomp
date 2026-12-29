@@ -17,7 +17,7 @@ void SetTouch(const rex::hid::PadState& state);
 void SetMenuOpen(bool is_open);
 
 /**
- * Changes a setting of the running game: "max_fps", "cheats", or one of the engine's by its full name.
+ * Changes a setting of the running game: "max_fps", "scenery", "cheats", or one of the engine's by its full name.
  *
  * @return False if there is no such setting or it refuses the value.
  */
@@ -25,6 +25,13 @@ bool ChangeSetting(std::string_view name, const std::string& value);
 
 /** The most frames a second, 0 for no limit. */
 int FrameLimit();
+
+/** How far away trees and grass are drawn, in percent of what the game wants. */
+int SceneryDistance();
+
+/** The game says when a track is there to ride on, and when it is left. */
+void SetOnTrack(bool is_on_track);
+bool IsOnTrack();
 
 /** The codes of the chosen cheats, with commas. */
 std::string ChosenCheats();

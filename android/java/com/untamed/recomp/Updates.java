@@ -1,7 +1,6 @@
 package com.untamed.recomp;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
@@ -99,13 +98,11 @@ final class Updates {
     }
 
     static void recommend(Activity screen, String version) {
-        Ui.ask(new AlertDialog.Builder(screen, R.style.Question)
-                .setTitle("Version " + version + " is out")
-                .setMessage("You have " + installed(screen) + ". Download it and open the file to update. Your saves and settings stay. "
-                        + "Your device may have to build the game again, once.")
-                .setPositiveButton("Download", (dialog, which) -> open(screen, FILE))
-                .setNeutralButton("What's new", (dialog, which) -> open(screen, PAGE))
-                .setNegativeButton("Later", null));
+        Ui.ask(screen, "Version " + version + " is out", "You have " + installed(screen) + ". Download it and open the file to update. Your saves and settings stay. "
+                        + "Your device may have to build the game again, once.",
+                new Ui.Answer("Download", () -> open(screen, FILE)),
+                new Ui.Answer("What's new", () -> open(screen, PAGE)),
+                new Ui.Answer("Later", null));
     }
 
     private static void open(Activity screen, String address) {

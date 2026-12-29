@@ -1103,7 +1103,7 @@ index 16c1c49..2d42d5f 100644
      return nullptr;
    }
 diff --git a/src/gpu/xenos/host/vulkan/vulkan_settings.h b/src/gpu/xenos/host/vulkan/vulkan_settings.h
-index 96941f0..424cacc 100644
+index 96941f0..996c922 100644
 --- a/src/gpu/xenos/host/vulkan/vulkan_settings.h
 +++ b/src/gpu/xenos/host/vulkan/vulkan_settings.h
 @@ -11,6 +11,7 @@
@@ -1114,7 +1114,18 @@ index 96941f0..424cacc 100644
  #include <string>
  
  #include <rex/platform.h>
-@@ -36,9 +37,70 @@ class VulkanSettings : public SettingOwner {
+@@ -32,13 +33,81 @@ class VulkanSettings : public SettingOwner {
+   REX_SETTING(bool, async_skip_incomplete_frames, true,
+               "Skip presenting frames that skipped draws whose pipelines were still being "
+               "created");
++  REX_SETTING(i32, async_hold_milliseconds, 0,
++              "With async_skip_incomplete_frames: after this time without a complete frame show the incomplete ones, "
++              "so things may appear a moment late but the picture does not stand still. 0 waits for a complete one",
++              Range{0, 10000});
++  REX_SETTING(i32, log_stops_milliseconds, 0,
++              "Log every time the picture stood still for at least this long, with what took the time, 0 never",
++              Range{0, 60000});
+   REX_SETTING(bool, submit_on_primary_buffer_end, true,
                "Submit command buffer when PM4 primary buffer ends");
    REX_SETTING(bool, dynamic_rendering, true,
                "Use VK_KHR_dynamic_rendering when the device supports it, render passes otherwise");
@@ -2177,7 +2188,7 @@ index 0364661..84888d3 100644
    IPhysicalWriteWatch& write_watch_;
  
 diff --git a/src/gpu/xenos/vulkan/command_processor.cpp b/src/gpu/xenos/vulkan/command_processor.cpp
-index 4b9aaf2..8d9aba8 100644
+index 4b9aaf2..b28e0d5 100644
 --- a/src/gpu/xenos/vulkan/command_processor.cpp
 +++ b/src/gpu/xenos/vulkan/command_processor.cpp
 @@ -10,6 +10,8 @@
@@ -2289,7 +2300,7 @@ index 4b9aaf2..8d9aba8 100644
    }
    command_buffers_writable_.clear();
  
-@@ -1843,10 +1881,98 @@ void VulkanCommandProcessor::OnGammaRampPWLValueWritten() {
+@@ -1843,10 +1881,125 @@ void VulkanCommandProcessor::OnGammaRampPWLValueWritten() {
    gamma_ramp_pwl_current_frame_ = UINT32_MAX;
  }
  
@@ -2379,6 +2390,33 @@ index 4b9aaf2..8d9aba8 100644
 +  work_.since = now;
 +}
 +
++void VulkanCommandProcessor::LogStop(bool is_held_back) {
++  const i32 limit = GetVulkanSettings().log_stops_milliseconds.Get();
++  if (!limit) {
++    return;
++  }
++  const auto now = std::chrono::steady_clock::now();
++  const auto milliseconds = [](auto span) { return std::chrono::duration<f64, std::milli>(span).count(); };
++  stop_.longest_frame_ms = std::max(stop_.longest_frame_ms, milliseconds(now - stop_.last_frame));
++  stop_.last_frame = now;
++  ++stop_.frames;
++  if (is_held_back) {
++    return;
++  }
++  const f64 stood_ms = milliseconds(now - stop_.last_shown);
++  const VulkanPipelineCache::Costs costs = pipeline_cache_->TakeCosts();
++  if (stood_ms >= limit) {
++    REXGPU_INFO(
++        "stop: the picture stood still for {:.0f} ms, {} frames were held back, the longest frame took {:.0f} ms; shaders "
++        "translated {} in {:.0f} ms, pipelines created {} in {:.0f} ms, waited for {} in {:.0f} ms, {} in the "
++        "background; textures {:.0f} ms, waiting for the GPU {:.0f} ms",
++        stood_ms, stop_.frames - 1, stop_.longest_frame_ms, costs.translations, costs.translation_us / 1000.0,
++        costs.creations, costs.creation_us / 1000.0, costs.waits, costs.wait_us / 1000.0,
++        costs.background_creations, stop_.textures_us / 1000.0, stop_.gpu_wait_us / 1000.0);
++  }
++  stop_ = {.last_shown = now, .last_frame = now};
++}
++
  void VulkanCommandProcessor::IssueSwap([[maybe_unused]] u32 frontbuffer_ptr, u32 frontbuffer_width,
                                         u32 frontbuffer_height) {
    REX_PROFILE_SCOPE("Swap");
@@ -2388,7 +2426,25 @@ index 4b9aaf2..8d9aba8 100644
    vertex_buffers_in_sync_[0] = 0;
    vertex_buffers_in_sync_[1] = 0;
  
-@@ -2696,6 +2822,7 @@ void VulkanCommandProcessor::SubmitBarriersAndEnterRenderTargetCacheRenderPass(
+@@ -1868,6 +2021,17 @@ void VulkanCommandProcessor::IssueSwap([[maybe_unused]] u32 frontbuffer_ptr, u32
+   bool skip_present_due_async_placeholder =
+       GetVulkanSettings().async_skip_incomplete_frames.Get() &&
+       frame_used_async_placeholder_pipeline_;
++  if (!frame_used_async_placeholder_pipeline_) {
++    incomplete_since_.reset();
++  } else if (const i32 hold = GetVulkanSettings().async_hold_milliseconds.Get();
++             skip_present_due_async_placeholder && hold) {
++    const auto now = std::chrono::steady_clock::now();
++    if (!incomplete_since_) {
++      incomplete_since_ = now;
++    }
++    skip_present_due_async_placeholder = now - *incomplete_since_ < std::chrono::milliseconds(hold);
++  }
++  LogStop(skip_present_due_async_placeholder);
+   if (skip_present_due_async_placeholder) {
+     static bool skipped_incomplete_frame_logged = false;
+     if (!skipped_incomplete_frame_logged) {
+@@ -2696,6 +2860,7 @@ void VulkanCommandProcessor::SubmitBarriersAndEnterRenderTargetCacheRenderPass(
                                                    VK_SUBPASS_CONTENTS_INLINE);
    }
    REX_PERF_INC("render_passes_begun");
@@ -2396,7 +2452,7 @@ index 4b9aaf2..8d9aba8 100644
    in_render_pass_ = true;
  }
  
-@@ -2791,6 +2918,7 @@ void VulkanCommandProcessor::SubmitBarriersAndEnterRenderTargetCacheRenderPass(
+@@ -2791,6 +2956,7 @@ void VulkanCommandProcessor::SubmitBarriersAndEnterRenderTargetCacheRenderPass(
                                                    VK_SUBPASS_CONTENTS_INLINE);
    }
    REX_PERF_INC("render_passes_begun");
@@ -2404,7 +2460,7 @@ index 4b9aaf2..8d9aba8 100644
    in_render_pass_ = true;
  }
  
-@@ -3121,6 +3249,93 @@ Shader* VulkanCommandProcessor::LoadShader(xenos::ShaderType shader_type,
+@@ -3121,6 +3287,93 @@ Shader* VulkanCommandProcessor::LoadShader(xenos::ShaderType shader_type,
    return pipeline_cache_->LoadShader(shader_type, host_address, dword_count);
  }
  
@@ -2498,7 +2554,7 @@ index 4b9aaf2..8d9aba8 100644
  bool VulkanCommandProcessor::IssueDraw(xenos::PrimitiveType prim_type, u32 index_count,
                                         IndexBuffer* index_buffer_info, bool major_mode_explicit) {
    const xenos::RegisterFile& regs = *register_file_;
-@@ -3190,6 +3405,11 @@ bool VulkanCommandProcessor::IssueDraw(xenos::PrimitiveType prim_type, u32 index
+@@ -3190,6 +3443,11 @@ bool VulkanCommandProcessor::IssueDraw(xenos::PrimitiveType prim_type, u32 index
        return true;
      }
    }
@@ -2510,7 +2566,36 @@ index 4b9aaf2..8d9aba8 100644
    bool memexport_used_pixel = pixel_shader && (pixel_shader->GetMemExportEMWritten() != 0);
    if (is_rasterization_done &&
        !draw_state::IsRasterizationDone(regs, primitive_polygonal, memexport_used_pixel)) {
-@@ -3378,6 +3598,9 @@ bool VulkanCommandProcessor::IssueDraw(xenos::PrimitiveType prim_type, u32 index
+@@ -3285,6 +3543,15 @@ bool VulkanCommandProcessor::IssueDraw(xenos::PrimitiveType prim_type, u32 index
+         pixel_shader ? static_cast<VulkanShader::VulkanTranslation*>(
+                            pixel_shader->GetOrCreateTranslation(pixel_shader_modification.value))
+                      : nullptr;
++    if (pixel_shader &&
++        pipeline_cache_->AreShadersPending(
++            vertex_shader_translation, pixel_shader_translation,
++            memexport_writes_possible ||
++                VulkanPipelineCache::MayCoverPicture(
++                    normalized_depth_control, primitive_processing_result.host_draw_vertex_count))) {
++      frame_used_async_placeholder_pipeline_ = true;
++      return true;
++    }
+     if (!pipeline_cache_->TranslateShaders(vertex_shader_translation, pixel_shader_translation)) {
+       return draw_fail("shader_translation");
+     }
+@@ -3359,7 +3626,12 @@ bool VulkanCommandProcessor::IssueDraw(xenos::PrimitiveType prim_type, u32 index
+   u32 forced_filtering_texture_mask =
+       vertex_shader->GetForcedFilteringTextureMaskAfterTranslation() |
+       (pixel_shader != nullptr ? pixel_shader->GetForcedFilteringTextureMaskAfterTranslation() : 0);
++  const bool is_time_measured = GetVulkanSettings().log_stops_milliseconds.Get() != 0;
++  const u64 textures_start = is_time_measured ? rex::Clock::GetHostTickCount() : 0;
+   texture_cache_->RequestTextures(used_texture_mask, forced_filtering_texture_mask);
++  if (is_time_measured) {
++    stop_.textures_us += HostMicrosecondsSince(textures_start);
++  }
+   texture_cache_->LogDimensionMismatches(used_texture_mask,
+                                          vertex_shader->GetTextureMasksByDimension());
+   if (pixel_shader != nullptr) {
+@@ -3378,6 +3650,9 @@ bool VulkanCommandProcessor::IssueDraw(xenos::PrimitiveType prim_type, u32 index
      return draw_fail("render_target_update");
    }
    REX_PROFILE_GPU_RUN(deferred_command_buffer_.GetProfileZones(), "Draws");
@@ -2520,7 +2605,7 @@ index 4b9aaf2..8d9aba8 100644
  
    // The pipeline needs the render target cache render pass and translates the shaders.
    VkPipeline pipeline;
-@@ -3385,7 +3608,7 @@ bool VulkanCommandProcessor::IssueDraw(xenos::PrimitiveType prim_type, u32 index
+@@ -3385,7 +3660,7 @@ bool VulkanCommandProcessor::IssueDraw(xenos::PrimitiveType prim_type, u32 index
    bool pipeline_rasterizer_discard = false;
    if (!pipeline_cache_->ConfigurePipeline(
            vertex_shader_translation, pixel_shader_translation, primitive_processing_result,
@@ -2529,7 +2614,7 @@ index 4b9aaf2..8d9aba8 100644
            render_target_cache_->GetLastUpdateRenderPassKey(), pipeline, pipeline_layout_provider,
            render_target_cache_->IsLastUpdateTransferSkipped(), &pipeline_handle,
            &pipeline_rasterizer_discard)) {
-@@ -3610,10 +3833,22 @@ bool VulkanCommandProcessor::IssueDraw(xenos::PrimitiveType prim_type, u32 index
+@@ -3610,10 +3885,22 @@ bool VulkanCommandProcessor::IssueDraw(xenos::PrimitiveType prim_type, u32 index
          prim_type, primitive_processing_result, vertex_shader->GetUcodeDataHash(),
          pixel_shader ? pixel_shader->GetUcodeDataHash() : 0));
    }
@@ -2552,7 +2637,7 @@ index 4b9aaf2..8d9aba8 100644
      REX_PERF_ADD("vertices_processed", primitive_processing_result.host_draw_vertex_count);
      deferred_command_buffer_.CmdVkDraw(primitive_processing_result.host_draw_vertex_count, 1, 0, 0);
    } else {
-@@ -3647,6 +3882,7 @@ bool VulkanCommandProcessor::IssueDraw(xenos::PrimitiveType prim_type, u32 index
+@@ -3647,6 +3934,7 @@ bool VulkanCommandProcessor::IssueDraw(xenos::PrimitiveType prim_type, u32 index
              ? VK_INDEX_TYPE_UINT16
              : VK_INDEX_TYPE_UINT32);
      REX_PERF_INC("draw_calls");
@@ -2560,7 +2645,7 @@ index 4b9aaf2..8d9aba8 100644
      REX_PERF_ADD("vertices_processed", primitive_processing_result.host_draw_vertex_count);
      deferred_command_buffer_.CmdVkDrawIndexed(primitive_processing_result.host_draw_vertex_count, 1,
                                                0, 0, 0);
-@@ -3905,6 +4141,7 @@ void VulkanCommandProcessor::OnFetchCacheInvalidate() {
+@@ -3905,6 +4193,7 @@ void VulkanCommandProcessor::OnFetchCacheInvalidate() {
  }
  
  bool VulkanCommandProcessor::IssueCopy() {
@@ -2568,7 +2653,7 @@ index 4b9aaf2..8d9aba8 100644
    REX_PROFILE_SCOPE("Resolve");
    shared_memory_->ApplyCommandProcessorWrites();
  
-@@ -3925,7 +4162,7 @@ bool VulkanCommandProcessor::IssueCopy() {
+@@ -3925,7 +4214,7 @@ bool VulkanCommandProcessor::IssueCopy() {
        GetReadbackResolveMode(GetVulkanSettings().readback_resolve.Get());
    if (readback_mode == ReadbackResolveMode::kDisabled) {
      u32 written_address, written_length;
@@ -2577,7 +2662,7 @@ index 4b9aaf2..8d9aba8 100644
                                           written_address, written_length);
    }
  
-@@ -3938,7 +4175,7 @@ bool VulkanCommandProcessor::IssueCopyReadbackResolvePath() {
+@@ -3938,7 +4227,7 @@ bool VulkanCommandProcessor::IssueCopyReadbackResolvePath() {
    const VkDevice device = vulkan_device->GetDevice();
  
    u32 written_address, written_length;
@@ -2586,7 +2671,7 @@ index 4b9aaf2..8d9aba8 100644
                                       written_address, written_length)) {
      return false;
    }
-@@ -4564,6 +4801,13 @@ void VulkanCommandProcessor::CheckSubmissionFenceAndDeviceLoss(u64 await_submiss
+@@ -4564,6 +4853,13 @@ void VulkanCommandProcessor::CheckSubmissionFenceAndDeviceLoss(u64 await_submiss
    if (device_lost_) {
      return;
    }
@@ -2600,7 +2685,7 @@ index 4b9aaf2..8d9aba8 100644
  
    if (await_submission >= GetCurrentSubmission()) {
      if (submission_open_) {
-@@ -4579,11 +4823,24 @@ void VulkanCommandProcessor::CheckSubmissionFenceAndDeviceLoss(u64 await_submiss
+@@ -4579,11 +4875,24 @@ void VulkanCommandProcessor::CheckSubmissionFenceAndDeviceLoss(u64 await_submiss
  
    size_t fences_total = submissions_in_flight_fences_.size();
    size_t fences_awaited = 0;
@@ -2626,7 +2711,7 @@ index 4b9aaf2..8d9aba8 100644
      // submission_completed_ updates lazily, so poll to count only waits that block.
      bool fences_pending = false;
      for (size_t fences_polled = 0; fences_polled < fences_to_await;) {
-@@ -4601,7 +4858,6 @@ void VulkanCommandProcessor::CheckSubmissionFenceAndDeviceLoss(u64 await_submiss
+@@ -4601,7 +4910,6 @@ void VulkanCommandProcessor::CheckSubmissionFenceAndDeviceLoss(u64 await_submiss
        REX_PERF_INC("command_buffer_stalls");
      }
      const u64 wait_start = fences_pending ? rex::Clock::GetHostTickCount() : 0;
@@ -2634,7 +2719,7 @@ index 4b9aaf2..8d9aba8 100644
      {
        REX_PROFILE_SCOPE("Wait for the GPU");
        while (fences_awaited < fences_to_await) {
-@@ -4620,11 +4876,11 @@ void VulkanCommandProcessor::CheckSubmissionFenceAndDeviceLoss(u64 await_submiss
+@@ -4620,11 +4928,12 @@ void VulkanCommandProcessor::CheckSubmissionFenceAndDeviceLoss(u64 await_submiss
          fences_awaited += chunk_size;
        }
      }
@@ -2644,12 +2729,13 @@ index 4b9aaf2..8d9aba8 100644
 +      const u64 waited_us = HostMicrosecondsSince(wait_start);
 +      REX_PERF_ADD("gpu_wait_us", waited_us);
 +      work_.gpu_wait_us += waited_us;
++      stop_.gpu_wait_us += waited_us;
      }
 -#endif
    }
    // Checked in order because submissions may execute out of order but are serialized here.
    while (fences_awaited < fences_total) {
-@@ -4675,11 +4931,11 @@ void VulkanCommandProcessor::CheckSubmissionFenceAndDeviceLoss(u64 await_submiss
+@@ -4675,11 +4984,11 @@ void VulkanCommandProcessor::CheckSubmissionFenceAndDeviceLoss(u64 await_submiss
    }
  
    while (!command_buffers_submitted_.empty()) {
@@ -2663,7 +2749,7 @@ index 4b9aaf2..8d9aba8 100644
      command_buffers_submitted_.pop_front();
    }
  
-@@ -4691,6 +4947,8 @@ void VulkanCommandProcessor::CheckSubmissionFenceAndDeviceLoss(u64 await_submiss
+@@ -4691,6 +5000,8 @@ void VulkanCommandProcessor::CheckSubmissionFenceAndDeviceLoss(u64 await_submiss
  
    texture_cache_->CompletedSubmissionUpdated(submission_completed_);
  
@@ -2672,7 +2758,7 @@ index 4b9aaf2..8d9aba8 100644
    while (!destroy_framebuffers_.empty()) {
      const auto& destroy_pair = destroy_framebuffers_.front();
      if (destroy_pair.first > submission_completed_) {
-@@ -4801,6 +5059,10 @@ bool VulkanCommandProcessor::BeginSubmission(bool is_guest_command) {
+@@ -4801,6 +5112,10 @@ bool VulkanCommandProcessor::BeginSubmission(bool is_guest_command) {
            (UINT32_C(1) << SPIRVShaderTranslator::kDescriptorSetTexturesPixel));
      kept_texture_descriptors_[0].Invalidate();
      kept_texture_descriptors_[1].Invalidate();
@@ -2683,7 +2769,7 @@ index 4b9aaf2..8d9aba8 100644
  
      primitive_processor_->BeginSubmission();
  
-@@ -4906,29 +5168,29 @@ bool VulkanCommandProcessor::EndSubmission(bool is_swap) {
+@@ -4906,29 +5221,29 @@ bool VulkanCommandProcessor::EndSubmission(bool is_swap) {
        semaphores_free_.push_back(semaphore);
      }
      if (command_buffers_writable_.empty()) {
@@ -2719,7 +2805,7 @@ index 4b9aaf2..8d9aba8 100644
      }
    }
  
-@@ -5010,83 +5272,37 @@ bool VulkanCommandProcessor::EndSubmission(bool is_swap) {
+@@ -5010,83 +5325,37 @@ bool VulkanCommandProcessor::EndSubmission(bool is_swap) {
      SubmitBarriers(true);
  
      REX_ASSERT(!command_buffers_writable_.empty());
@@ -2830,7 +2916,7 @@ index 4b9aaf2..8d9aba8 100644
          device_lost_ = true;
          vulkan_device->LogFaultInfo();
          if (graphics_system_) {
-@@ -5096,16 +5312,18 @@ bool VulkanCommandProcessor::EndSubmission(bool is_swap) {
+@@ -5096,16 +5365,18 @@ bool VulkanCommandProcessor::EndSubmission(bool is_swap) {
        return false;
      }
      REX_PERF_INC("gpu_submissions");
@@ -2852,7 +2938,7 @@ index 4b9aaf2..8d9aba8 100644
  
      submission_open_ = false;
    }
-@@ -5132,8 +5350,8 @@ bool VulkanCommandProcessor::EndSubmission(bool is_swap) {
+@@ -5132,8 +5403,8 @@ bool VulkanCommandProcessor::EndSubmission(bool is_swap) {
        }
  
        REX_ASSERT(command_buffers_submitted_.empty());
@@ -2863,7 +2949,7 @@ index 4b9aaf2..8d9aba8 100644
        }
        command_buffers_writable_.clear();
  
-@@ -5156,6 +5374,151 @@ bool VulkanCommandProcessor::EndSubmission(bool is_swap) {
+@@ -5156,6 +5427,151 @@ bool VulkanCommandProcessor::EndSubmission(bool is_swap) {
    return true;
  }
  
@@ -3016,7 +3102,7 @@ index 4b9aaf2..8d9aba8 100644
    texture_transient_descriptor_sets_free_.clear();
    texture_transient_descriptor_sets_used_.clear();
 diff --git a/src/gpu/xenos/vulkan/command_processor.h b/src/gpu/xenos/vulkan/command_processor.h
-index 10e5078..f70531c 100644
+index 10e5078..d35d98f 100644
 --- a/src/gpu/xenos/vulkan/command_processor.h
 +++ b/src/gpu/xenos/vulkan/command_processor.h
 @@ -12,6 +12,9 @@
@@ -3037,7 +3123,7 @@ index 10e5078..f70531c 100644
  #include "gpu/xenos/vulkan/vulkan_xenos_graphics_driver.h"
  #include "gpu/xenos/vulkan/pipeline_cache.h"
  #include "gpu/xenos/vulkan/primitive_processor.h"
-@@ -139,6 +143,35 @@ class VulkanCommandProcessor : public CommandProcessor {
+@@ -139,6 +143,46 @@ class VulkanCommandProcessor : public CommandProcessor {
  
    const VulkanSettings& GetVulkanSettings() const;
  
@@ -3058,6 +3144,17 @@ index 10e5078..f70531c 100644
 +    /** With pass_report_seconds: draws and indices by vertex shader, kind of indices and primitive type. */
 +    std::map<std::array<u64, 3>, std::array<u64, 2>> shaders;
 +  } work_;
++  /** What happened since the last picture that was shown, for log_stops_milliseconds. Command processor thread only. */
++  struct Stop {
++    std::chrono::steady_clock::time_point last_shown = std::chrono::steady_clock::now();
++    std::chrono::steady_clock::time_point last_frame = std::chrono::steady_clock::now();
++    f64 longest_frame_ms = 0;
++    u32 frames = 0;
++    u64 textures_us = 0, gpu_wait_us = 0;
++  } stop_;
++  void LogStop(bool is_held_back);
++  /** Since when no frame had everything in it, for async_hold_milliseconds. */
++  std::optional<std::chrono::steady_clock::time_point> incomplete_since_;
 +  void CountRenderPass(const VulkanRenderTargetCache::Framebuffer& framebuffer, bool is_transfer);
 +  void LogWork();
 +  struct CommandBuffer;
@@ -3073,7 +3170,7 @@ index 10e5078..f70531c 100644
    gpu::vulkan::VulkanDevice* GetVulkanDevice() const {
      return static_cast<const gpu::vulkan::VulkanProvider*>(graphics_system_->GetProvider())
          ->GetVulkanDevice();
-@@ -312,9 +345,23 @@ class VulkanCommandProcessor : public CommandProcessor {
+@@ -312,9 +356,23 @@ class VulkanCommandProcessor : public CommandProcessor {
    bool IssueCopy() override;
  
   private:
@@ -3099,7 +3196,7 @@ index 10e5078..f70531c 100644
    };
  
    struct SparseBufferBind {
-@@ -590,8 +637,12 @@ class VulkanCommandProcessor : public CommandProcessor {
+@@ -590,8 +648,12 @@ class VulkanCommandProcessor : public CommandProcessor {
    std::deque<std::pair<u64, VkImage>> destroy_images_;
    std::deque<std::pair<u64, VkFramebuffer>> destroy_framebuffers_;
  
@@ -3114,7 +3211,7 @@ index 10e5078..f70531c 100644
    DeferredCommandBuffer deferred_command_buffer_;
  
    std::vector<VkSparseMemoryBind> sparse_memory_binds_;
-@@ -649,7 +700,42 @@ class VulkanCommandProcessor : public CommandProcessor {
+@@ -649,7 +711,42 @@ class VulkanCommandProcessor : public CommandProcessor {
  
    std::unique_ptr<VulkanTextureCache> texture_cache_;
  
@@ -3717,10 +3814,20 @@ index 0000000..151fa3b
 +
 +}  // namespace rex::gpu::vulkan
 diff --git a/src/gpu/xenos/vulkan/pipeline_cache.cpp b/src/gpu/xenos/vulkan/pipeline_cache.cpp
-index aa88f61..6eaab7b 100644
+index aa88f61..2087c77 100644
 --- a/src/gpu/xenos/vulkan/pipeline_cache.cpp
 +++ b/src/gpu/xenos/vulkan/pipeline_cache.cpp
-@@ -28,7 +28,10 @@
+@@ -17,6 +17,9 @@
+ #include <xxhash.h>
+ #include <array>
+ #include <atomic>
++#include <chrono>
++#include <optional>
++#include <thread>
+ #include <cstdint>
+ #include <cstring>
+ #include <memory>
+@@ -28,7 +31,10 @@
  #include <utility>
  #include <vector>
  
@@ -3731,7 +3838,7 @@ index aa88f61..6eaab7b 100644
  
  #include <rex/assert.h>
  #include <rex/chrono.h>
-@@ -42,6 +45,8 @@
+@@ -42,6 +48,8 @@
  #include "gpu/xenos/draw_state.h"
  #include "gpu/xenos/pipeline_priority.h"
  #include "gpu/xenos/pipeline_storage.h"
@@ -3740,7 +3847,7 @@ index aa88f61..6eaab7b 100644
  #include "gpu/xenos/pipeline/shader/spirv_translator.h"
  #include "gpu/xenos/pipeline/shader/translation_threads.h"
  #include <rex/string/text.h>
-@@ -74,7 +79,10 @@ VulkanPipelineCache::VulkanPipelineCache(VulkanCommandProcessor& command_process
+@@ -74,7 +82,10 @@ VulkanPipelineCache::VulkanPipelineCache(VulkanCommandProcessor& command_process
        scaled_texture_offsets_(
            command_processor.GetXenosSettings().draw_resolution_scaled_texture_offsets.Get()),
        vertex_math_(ParseMathAccuracy(command_processor.GetXenosSettings().vertex_math.Get())),
@@ -3752,7 +3859,7 @@ index aa88f61..6eaab7b 100644
  
  void VulkanPipelineCache::AnalyzeShaderUCode(Shader& shader) {
    if (shader.IsUcodeAnalyzed()) {
-@@ -100,6 +108,10 @@ std::unique_ptr<SPIRVShaderTranslator> VulkanPipelineCache::CreateShaderTranslat
+@@ -100,6 +111,10 @@ std::unique_ptr<SPIRVShaderTranslator> VulkanPipelineCache::CreateShaderTranslat
    translator->SetScaledTextureOffsets(scaled_texture_offsets_);
    translator->SetVertexMath(vertex_math_);
    translator->SetTextureFetch(texture_fetch_);
@@ -3763,7 +3870,7 @@ index aa88f61..6eaab7b 100644
    return translator;
  }
  
-@@ -204,6 +216,15 @@ void VulkanPipelineCache::InitializeShaderStorage(const std::filesystem::path& c
+@@ -204,6 +219,15 @@ void VulkanPipelineCache::InitializeShaderStorage(const std::filesystem::path& c
    bool edram_fragment_shader_interlock =
        render_target_cache_.GetPath() == RenderTargetCache::Path::kPixelShaderInterlock;
  
@@ -3779,7 +3886,7 @@ index aa88f61..6eaab7b 100644
    std::vector<PipelineStoredDescription> pipeline_stored_descriptions;
    std::set<std::pair<u64, u64>> shader_translations_needed;
    auto pipeline_storage_file_path =
-@@ -276,6 +297,11 @@ void VulkanPipelineCache::InitializeShaderStorage(const std::filesystem::path& c
+@@ -276,6 +300,11 @@ void VulkanPipelineCache::InitializeShaderStorage(const std::filesystem::path& c
            continue;
          }
          pipeline_stored_descriptions[pipeline_storage_kept_count++] = pipeline_stored_description;
@@ -3791,7 +3898,7 @@ index aa88f61..6eaab7b 100644
          shader_translations_needed.emplace(
              pipeline_stored_description.description.vertex_shader_hash,
              pipeline_stored_description.description.vertex_shader_modification);
-@@ -429,6 +455,9 @@ void VulkanPipelineCache::InitializeShaderStorage(const std::filesystem::path& c
+@@ -429,6 +458,9 @@ void VulkanPipelineCache::InitializeShaderStorage(const std::filesystem::path& c
    pipeline_creations.reserve(pipeline_stored_descriptions.size());
    for (const PipelineStoredDescription& pipeline_stored_description :
         pipeline_stored_descriptions) {
@@ -3801,7 +3908,7 @@ index aa88f61..6eaab7b 100644
      const PipelineDescription& pipeline_description = pipeline_stored_description.description;
  
      auto find_it = pipelines_.find(pipeline_description);
-@@ -437,6 +466,8 @@ void VulkanPipelineCache::InitializeShaderStorage(const std::filesystem::path& c
+@@ -437,6 +469,8 @@ void VulkanPipelineCache::InitializeShaderStorage(const std::filesystem::path& c
      }
      auto& pipeline = *pipelines_.emplace(pipeline_description, Pipeline()).first;
      pipeline.second.failure.MarkFromStorage();
@@ -3810,7 +3917,7 @@ index aa88f61..6eaab7b 100644
      PipelineCreationArguments creation_arguments;
      if (!TryGetPipelineCreationArgumentsForDescription(pipeline_description, &pipeline,
                                                         creation_arguments)) {
-@@ -521,6 +552,7 @@ void VulkanPipelineCache::InitializeShaderStorage(const std::filesystem::path& c
+@@ -521,6 +555,7 @@ void VulkanPipelineCache::InitializeShaderStorage(const std::filesystem::path& c
          created_pipeline_count.load(), pipeline_creations.size(),
          (rex::Clock::GetHostTickCount() - pipeline_creation_start) * 1000 /
              rex::Clock::GetHostTickFrequency());
@@ -3818,7 +3925,7 @@ index aa88f61..6eaab7b 100644
    }
  
    platform::ResetStorageFile(
-@@ -549,6 +581,72 @@ void VulkanPipelineCache::InitializeShaderStorage(const std::filesystem::path& c
+@@ -549,6 +584,72 @@ void VulkanPipelineCache::InitializeShaderStorage(const std::filesystem::path& c
  
  void VulkanPipelineCache::ShutdownShaderStorage() {
    storage_.Shutdown();
@@ -3891,7 +3998,7 @@ index aa88f61..6eaab7b 100644
  }
  
  void VulkanPipelineCache::EndSubmission() {
-@@ -568,6 +666,57 @@ void VulkanPipelineCache::EndSubmission() {
+@@ -568,6 +669,57 @@ void VulkanPipelineCache::EndSubmission() {
    }
  }
  
@@ -3949,7 +4056,16 @@ index aa88f61..6eaab7b 100644
  void VulkanPipelineCache::Shutdown() {
    // Shut down creation threads before destroying any pipelines they may touch.
    if (!creation_threads_.empty()) {
-@@ -606,6 +755,7 @@ void VulkanPipelineCache::Shutdown() {
+@@ -586,6 +738,8 @@ void VulkanPipelineCache::Shutdown() {
+     while (!creation_queue_.empty()) {
+       creation_queue_.pop();
+     }
++    translation_queue_.clear();
++    translating_.clear();
+     creation_threads_busy_ = 0;
+     creation_completion_set_event_ = false;
+     creation_threads_shutdown_from_ = SIZE_MAX;
+@@ -606,6 +760,7 @@ void VulkanPipelineCache::Shutdown() {
      }
    }
    pipelines_.clear();
@@ -3957,7 +4073,43 @@ index aa88f61..6eaab7b 100644
  
    gpu::vulkan::objects::DestroyAndNullHandle(dfn.vkDestroyShaderModule, device,
                                               depth_only_fragment_shader_);
-@@ -839,10 +989,10 @@ bool VulkanPipelineCache::TranslateShaders(VulkanShader::VulkanTranslation* vert
+@@ -804,6 +959,23 @@ SPIRVShaderTranslator::Modification VulkanPipelineCache::GetCurrentPixelShaderMo
+   return modification;
+ }
+ 
++namespace {
++/** Adds the time until its end to a sum. */
++class CostTimer {
++ public:
++  explicit CostTimer(u64& sum) : sum_(sum) {}
++  ~CostTimer() {
++    sum_ += static_cast<u64>(std::chrono::duration_cast<std::chrono::microseconds>(
++                                 std::chrono::steady_clock::now() - start_)
++                                 .count());
++  }
++
++ private:
++  u64& sum_;
++  std::chrono::steady_clock::time_point start_ = std::chrono::steady_clock::now();
++};
++}  // namespace
++
+ bool VulkanPipelineCache::TranslateShaders(VulkanShader::VulkanTranslation* vertex_shader,
+                                            VulkanShader::VulkanTranslation* pixel_shader) {
+   // Edge flags are unsupported for polygon primitives.
+@@ -811,6 +983,11 @@ bool VulkanPipelineCache::TranslateShaders(VulkanShader::VulkanTranslation* vert
+                  xenos::VertexShaderExportMode::kPosition2VectorsEdge &&
+              register_file_.Get<xenos::reg::SQ_PROGRAM_CNTL>().vs_export_mode !=
+                  xenos::VertexShaderExportMode::kPosition2VectorsEdgeKill);
++  if (vertex_shader->IsTranslated() && (!pixel_shader || pixel_shader->IsTranslated())) {
++    return vertex_shader->IsValid() && (!pixel_shader || pixel_shader->IsValid());
++  }
++  const CostTimer timer(costs_.translation_us);
++  ++costs_.translations;
+   if (!vertex_shader->IsTranslated()) {
+     vertex_shader->GetShader().AnalyzeUcode(
+         ucode_disasm_buffer_, command_processor_.GetXenosSettings().dump_shaders.Get());
+@@ -839,10 +1016,10 @@ bool VulkanPipelineCache::TranslateShaders(VulkanShader::VulkanTranslation* vert
  bool VulkanPipelineCache::ConfigurePipeline(
      VulkanShader::VulkanTranslation* vertex_shader, VulkanShader::VulkanTranslation* pixel_shader,
      const PrimitiveProcessor::ProcessingResult& primitive_processing_result,
@@ -3972,7 +4124,7 @@ index aa88f61..6eaab7b 100644
    if (!TranslateShaders(vertex_shader, pixel_shader)) {
      return false;
    }
-@@ -884,6 +1034,42 @@ bool VulkanPipelineCache::ConfigurePipeline(
+@@ -884,6 +1061,42 @@ bool VulkanPipelineCache::ConfigurePipeline(
                  static_cast<u32>(primitive_processing_result.host_primitive_reset_enabled),
                  render_pass_key.key);
    }
@@ -4015,7 +4167,25 @@ index aa88f61..6eaab7b 100644
    if (rasterizer_discard_out) {
      *rasterizer_discard_out = description.rasterizer_discard != 0;
    }
-@@ -904,6 +1090,7 @@ bool VulkanPipelineCache::ConfigurePipeline(
+@@ -891,10 +1104,16 @@ bool VulkanPipelineCache::ConfigurePipeline(
+   bool async_allowed = draw_state::IsAsyncPipelineCreationAllowed(
+       vertex_shader->GetShader(), pixel_shader ? &pixel_shader->GetShader() : nullptr,
+       transfer_skipped);
++  // Without a time limit on holding frames back, nobody sees a frame that misses something. With one, what covers the
++  // whole picture (the effects at the end of a frame) must be there, or the picture would flash.
++  if (command_processor_.GetVulkanSettings().async_hold_milliseconds.Get() && async_allowed &&
++      MayCoverPicture(normalized_depth_control, primitive_processing_result.host_draw_vertex_count)) {
++    async_allowed = false;
++  }
+   // A pipeline queued before must not skip a draw that needs it now.
+   auto await_if_queued = [&](const Pipeline& queued) {
+     if (!async_allowed && queued.is_placeholder.load(std::memory_order_acquire)) {
+-      AwaitPipelineCreation();
++      FinishQueuedPipeline(queued);
+     }
+   };
+   if (last_pipeline_ && last_pipeline_->first == description) {
+@@ -904,6 +1123,7 @@ bool VulkanPipelineCache::ConfigurePipeline(
      const IPipelineLayoutProvider* last_pipeline_layout =
          last_pipeline_->second.pipeline_layout.load(std::memory_order_acquire);
      if ((last_pipeline != VK_NULL_HANDLE || last_pending) && last_pipeline_layout != nullptr) {
@@ -4023,7 +4193,7 @@ index aa88f61..6eaab7b 100644
        pipeline_out = last_pipeline;
        pipeline_layout_out = last_pipeline_layout;
        if (pipeline_handle_out) {
-@@ -930,6 +1117,7 @@ bool VulkanPipelineCache::ConfigurePipeline(
+@@ -930,6 +1150,7 @@ bool VulkanPipelineCache::ConfigurePipeline(
    auto it = pipelines_.find(description);
    if (it != pipelines_.end()) {
      REX_PERF_INC("pipeline_cache_hits");
@@ -4031,7 +4201,7 @@ index aa88f61..6eaab7b 100644
      await_if_queued(it->second);
      // A pending pipeline is being created on a creation thread, and its draws are skipped.
      bool pending = it->second.is_placeholder.load(std::memory_order_acquire);
-@@ -968,6 +1156,7 @@ bool VulkanPipelineCache::ConfigurePipeline(
+@@ -968,6 +1189,7 @@ bool VulkanPipelineCache::ConfigurePipeline(
  
    REX_PERF_INC("pipeline_cache_misses");
    auto& pipeline = *pipelines_.emplace(description, Pipeline()).first;
@@ -4039,7 +4209,16 @@ index aa88f61..6eaab7b 100644
    PipelineCreationArguments creation_arguments_real;
    // A failed pipeline stays in the map, failed, so later draws do not create it again.
    if (!TryGetPipelineCreationArgumentsForDescription(description, &pipeline,
-@@ -995,7 +1184,8 @@ bool VulkanPipelineCache::ConfigurePipeline(
+@@ -988,6 +1210,8 @@ bool VulkanPipelineCache::ConfigurePipeline(
+     }
+     creation_request_cond_.notify_one();
+   } else {
++    const CostTimer timer(costs_.creation_us);
++    ++costs_.creations;
+     if (!CreatePipeline(creation_arguments_real)) {
+       pipeline.second.failure.MarkFailed();
+       return false;
+@@ -995,7 +1219,8 @@ bool VulkanPipelineCache::ConfigurePipeline(
      REX_PERF_INC("pipelines_created_on_gpu_thread");
    }
  
@@ -4049,7 +4228,94 @@ index aa88f61..6eaab7b 100644
      REX_ASSERT(storage_.write_thread != nullptr);
      storage_.pipeline_file_flush_needed = true;
      {
-@@ -1073,6 +1263,8 @@ bool VulkanPipelineCache::TranslateAnalyzedShader(SPIRVShaderTranslator& transla
+@@ -1016,13 +1241,85 @@ bool VulkanPipelineCache::ConfigurePipeline(
+   return pipeline_layout_out != nullptr && (pipeline_out != VK_NULL_HANDLE || use_async);
+ }
+ 
++bool VulkanPipelineCache::AreShadersPending(VulkanShader::VulkanTranslation* vertex_shader,
++                                            VulkanShader::VulkanTranslation* pixel_shader,
++                                            bool is_needed_now) {
++  if (!command_processor_.GetVulkanSettings().async_hold_milliseconds.Get() ||
++      !command_processor_.GetXenosSettings().async_shader_compilation.Get() ||
++      creation_threads_.empty()) {
++    return false;
++  }
++  std::unique_lock<std::mutex> lock(creation_request_lock_);
++  const auto is_busy = [&] {
++    return !translating_.empty() && (translating_.contains(&vertex_shader->GetShader()) ||
++                                     (pixel_shader && translating_.contains(&pixel_shader->GetShader())));
++  };
++  if (is_needed_now) {
++    if (is_busy()) {
++      const CostTimer timer(costs_.wait_us);
++      ++costs_.waits;
++      while (is_busy()) {
++        lock.unlock();
++        std::this_thread::sleep_for(std::chrono::microseconds(200));
++        lock.lock();
++      }
++    }
++    return false;  // The caller translates what is left.
++  }
++  bool is_pending = false;
++  for (auto* translation : {vertex_shader, pixel_shader}) {
++    if (!translation) {
++      continue;
++    }
++    if (translating_.contains(&translation->GetShader())) {
++      is_pending = true;
++    } else if (!translation->IsTranslated()) {
++      is_pending = true;
++      translating_.insert(&translation->GetShader());
++      translation_queue_.push_back(translation);
++      creation_request_cond_.notify_one();
++    }
++  }
++  return is_pending;
++}
++
++void VulkanPipelineCache::FinishQueuedPipeline(const Pipeline& pipeline) {
++  const CostTimer timer(costs_.wait_us);
++  ++costs_.waits;
++  std::optional<PipelineCreationArguments> own;
++  {
++    std::lock_guard<std::mutex> lock(creation_request_lock_);
++    decltype(creation_queue_) others;
++    while (!creation_queue_.empty()) {
++      if (&creation_queue_.top().pipeline->second == &pipeline) {
++        own = creation_queue_.top();
++      } else {
++        others.push(creation_queue_.top());
++      }
++      creation_queue_.pop();
++    }
++    creation_queue_ = std::move(others);
++  }
++  if (own) {
++    if (!CreatePipeline(*own)) {
++      own->pipeline->second.pipeline.store(VK_NULL_HANDLE, std::memory_order_release);
++      own->pipeline->second.failure.MarkFailed();
++      own->pipeline->second.is_placeholder.store(false, std::memory_order_release);
++    }
++    return;
++  }
++  while (pipeline.is_placeholder.load(std::memory_order_acquire)) {
++    std::this_thread::sleep_for(std::chrono::microseconds(200));
++  }
++}
++
+ void VulkanPipelineCache::AwaitPipelineCreation() {
+   if (creation_threads_.empty()) {
+     return;
+   }
+   {
+     std::lock_guard<std::mutex> lock(creation_request_lock_);
+-    if (creation_queue_.empty() && creation_threads_busy_ == 0) {
++    if (creation_queue_.empty() && translation_queue_.empty() && creation_threads_busy_ == 0) {
+       return;
+     }
+     // The last creation thread to go idle sets the event.
+@@ -1073,6 +1370,8 @@ bool VulkanPipelineCache::TranslateAnalyzedShader(SPIRVShaderTranslator& transla
      translation.MarkTranslated();
      return false;
    }
@@ -4058,7 +4324,7 @@ index aa88f61..6eaab7b 100644
  
    if (shader.EnterBindingLayoutUserUIDSetup()) {
      size_t texture_binding_layout_uid = kLayoutUIDEmpty;
-@@ -1739,6 +1931,18 @@ bool VulkanPipelineCache::CreatePipeline(const PipelineCreationArguments& creati
+@@ -1739,6 +2038,18 @@ bool VulkanPipelineCache::CreatePipeline(const PipelineCreationArguments& creati
  
    bool tessellated = description.primitive_topology == PipelinePrimitiveTopology::kPatchList;
  
@@ -4077,7 +4343,7 @@ index aa88f61..6eaab7b 100644
    std::array<VkPipelineShaderStageCreateInfo, 5> shader_stages;
    u32 shader_stage_count = 0;
  
-@@ -1820,6 +2024,7 @@ bool VulkanPipelineCache::CreatePipeline(const PipelineCreationArguments& creati
+@@ -1820,6 +2131,7 @@ bool VulkanPipelineCache::CreatePipeline(const PipelineCreationArguments& creati
      }
      shader_stage_fragment.module = creation_arguments.pixel_shader->GetShaderModule();
      REX_ASSERT(shader_stage_fragment.module != VK_NULL_HANDLE);
@@ -4085,7 +4351,7 @@ index aa88f61..6eaab7b 100644
    } else {
      if (edram_fragment_shader_interlock) {
        shader_stage_fragment.module = depth_only_fragment_shader_;
-@@ -2178,7 +2383,7 @@ bool VulkanPipelineCache::CreatePipeline(const PipelineCreationArguments& creati
+@@ -2178,7 +2490,7 @@ bool VulkanPipelineCache::CreatePipeline(const PipelineCreationArguments& creati
    const gpu::vulkan::VulkanDevice::Functions& dfn = vulkan_device->GetFunctions();
    const VkDevice device = vulkan_device->GetDevice();
    VkPipeline pipeline;
@@ -4094,7 +4360,86 @@ index aa88f61..6eaab7b 100644
                                                           &pipeline_create_info, nullptr, &pipeline);
    if (create_result != VK_SUCCESS) {
      u64 ps_hash = creation_arguments.pixel_shader
-@@ -2250,6 +2455,7 @@ void VulkanPipelineCache::StorageWriteThread() {
+@@ -2206,11 +2518,15 @@ bool VulkanPipelineCache::CreatePipeline(const PipelineCreationArguments& creati
+ }
+ 
+ void VulkanPipelineCache::CreationThread(size_t thread_index) {
++  std::unique_ptr<SPIRVShaderTranslator> translator;
++  string::StringBuffer ucode_disasm_buffer;
+   while (true) {
+     PipelineCreationArguments creation_arguments;
++    VulkanShader::VulkanTranslation* translation = nullptr;
+     {
+       std::unique_lock<std::mutex> lock(creation_request_lock_);
+-      if (thread_index >= creation_threads_shutdown_from_ || creation_queue_.empty()) {
++      if (thread_index >= creation_threads_shutdown_from_ ||
++          (creation_queue_.empty() && translation_queue_.empty())) {
+         if (creation_completion_set_event_ && creation_threads_busy_ == 0) {
+           creation_completion_set_event_ = false;
+           creation_completion_event_->Set();
+@@ -2221,11 +2537,34 @@ void VulkanPipelineCache::CreationThread(size_t thread_index) {
+         creation_request_cond_.wait(lock);
+         continue;
+       }
+-      creation_arguments = creation_queue_.top();
+-      creation_queue_.pop();
+-      ++creation_threads_busy_;
++      if (!translation_queue_.empty()) {
++        translation = translation_queue_.front();
++        translation_queue_.pop_front();
++      } else {
++        creation_arguments = creation_queue_.top();
++        creation_queue_.pop();
++      }
++      if (++creation_threads_busy_ == 1 && !burst_creations_) {
++        burst_start_ = std::chrono::steady_clock::now();
++      }
+     }
+ 
++    if (translation) {
++      if (!translator) {
++        translator = CreateShaderTranslator();
++      }
++      if (!translation->IsTranslated()) {
++        translation->GetShader().AnalyzeUcode(
++            ucode_disasm_buffer, command_processor_.GetXenosSettings().dump_shaders.Get());
++        TranslateAnalyzedShader(*translator, *translation);
++      }
++      std::lock_guard<std::mutex> lock(creation_request_lock_);
++      translating_.erase(&translation->GetShader());
++      --creation_threads_busy_;
++      continue;
++    }
++
++    const auto creation_start = std::chrono::steady_clock::now();
+     if (!CreatePipeline(creation_arguments)) {
+       // Before the pending flag is cleared, so the next draw sees the failure.
+       creation_arguments.pipeline->second.pipeline.store(VK_NULL_HANDLE, std::memory_order_release);
+@@ -2233,9 +2572,23 @@ void VulkanPipelineCache::CreationThread(size_t thread_index) {
+       creation_arguments.pipeline->second.is_placeholder.store(false, std::memory_order_release);
+     }
+ 
++    background_creations_.fetch_add(1, std::memory_order_relaxed);
+     {
+       std::lock_guard<std::mutex> lock(creation_request_lock_);
+       --creation_threads_busy_;
++      const auto now = std::chrono::steady_clock::now();
++      ++burst_creations_;
++      burst_work_ += now - creation_start;
++      if (!creation_threads_busy_ && creation_queue_.empty() && translation_queue_.empty()) {
++        if (burst_creations_ >= 10) {
++          using Milliseconds = std::chrono::milliseconds;
++          REXGPU_INFO("Prepared {} pipelines in the background in {} ms, {} ms for each",
++                      burst_creations_, std::chrono::duration_cast<Milliseconds>(now - burst_start_).count(),
++                      std::chrono::duration_cast<Milliseconds>(burst_work_).count() / burst_creations_);
++        }
++        burst_creations_ = 0;
++        burst_work_ = {};
++      }
+     }
+   }
+ }
+@@ -2250,6 +2603,7 @@ void VulkanPipelineCache::StorageWriteThread() {
  
    bool flush_shaders = false;
    bool flush_pipelines = false;
@@ -4102,7 +4447,7 @@ index aa88f61..6eaab7b 100644
  
    while (true) {
      if (flush_shaders) {
-@@ -2261,6 +2467,11 @@ void VulkanPipelineCache::StorageWriteThread() {
+@@ -2261,6 +2615,11 @@ void VulkanPipelineCache::StorageWriteThread() {
        flush_pipelines = false;
        REX_ASSERT(storage_.pipeline_file.is_open());
        storage_.pipeline_file.flush();
@@ -4115,10 +4460,18 @@ index aa88f61..6eaab7b 100644
  
      const Shader* shader = nullptr;
 diff --git a/src/gpu/xenos/vulkan/pipeline_cache.h b/src/gpu/xenos/vulkan/pipeline_cache.h
-index cf2e6f3..e6edb96 100644
+index cf2e6f3..4740a28 100644
 --- a/src/gpu/xenos/vulkan/pipeline_cache.h
 +++ b/src/gpu/xenos/vulkan/pipeline_cache.h
-@@ -31,6 +31,7 @@
+@@ -17,6 +17,7 @@
+ #include <xxhash.h>
+ 
+ #include <atomic>
++#include <chrono>
+ #include <condition_variable>
+ #include <cstddef>
+ #include <cstring>
+@@ -31,6 +32,7 @@
  #include <thread>
  #include <type_traits>
  #include <unordered_map>
@@ -4126,7 +4479,7 @@ index cf2e6f3..e6edb96 100644
  #include <utility>
  #include <vector>
  
-@@ -83,6 +84,9 @@ class VulkanPipelineCache {
+@@ -83,6 +85,9 @@ class VulkanPipelineCache {
    void ShutdownShaderStorage();
    void EndSubmission();
  
@@ -4136,7 +4489,7 @@ index cf2e6f3..e6edb96 100644
    VulkanShader* LoadShader(xenos::ShaderType shader_type, const u32* host_address, u32 dword_count);
    // Analyze shader microcode on the translator thread.
    void AnalyzeShaderUCode(Shader& shader);
-@@ -112,10 +116,11 @@ class VulkanPipelineCache {
+@@ -112,12 +117,38 @@ class VulkanPipelineCache {
    bool ConfigurePipeline(
        VulkanShader::VulkanTranslation* vertex_shader, VulkanShader::VulkanTranslation* pixel_shader,
        const PrimitiveProcessor::ProcessingResult& primitive_processing_result,
@@ -4151,8 +4504,35 @@ index cf2e6f3..e6edb96 100644
 +      bool* rasterizer_discard_out = nullptr);
    /** Waits until the creation threads have created every queued pipeline. */
    void AwaitPipelineCreation();
++
++  /**
++   * With async_hold_milliseconds: leaves the translation of new shaders to the creation threads.
++   *
++   * @return True when a shader is not ready, and the draw is to be skipped.
++   */
++  bool AreShadersPending(VulkanShader::VulkanTranslation* vertex_shader,
++                         VulkanShader::VulkanTranslation* pixel_shader, bool is_needed_now);
++
++  /** Whether a draw may cover the whole picture, as the effects at the end of a frame do. */
++  static bool MayCoverPicture(xenos::reg::RB_DEPTHCONTROL normalized_depth_control, u32 vertex_count) {
++    return !normalized_depth_control.z_enable && !normalized_depth_control.stencil_enable &&
++           vertex_count <= 6;
++  }
++
++  /** What new shaders and pipelines cost the processor thread since the last call. Processor thread only. */
++  struct Costs {
++    u64 translation_us = 0, creation_us = 0, wait_us = 0;
++    u32 translations = 0, creations = 0, waits = 0, background_creations = 0;
++  };
++  Costs TakeCosts() {
++    Costs costs = std::exchange(costs_, {});
++    costs.background_creations = background_creations_.exchange(0, std::memory_order_relaxed);
++    return costs;
++  }
    void GetPipelineAndLayoutByHandle(void* handle, VkPipeline& pipeline_out,
-@@ -206,7 +211,13 @@ class VulkanPipelineCache {
+                                     const IPipelineLayoutProvider*& pipeline_layout_out,
+                                     bool* is_placeholder_out = nullptr) const;
+@@ -206,7 +237,13 @@ class VulkanPipelineCache {
      /** Filled only for the attachments present in the render pass object. */
      PipelineRenderTarget render_targets[xenos::kMaxColorRenderTargets];
  
@@ -4167,7 +4547,7 @@ index cf2e6f3..e6edb96 100644
      PipelineDescription() {
        Reset();
      }
-@@ -241,6 +252,9 @@ class VulkanPipelineCache {
+@@ -241,6 +278,9 @@ class VulkanPipelineCache {
      std::atomic<bool> is_placeholder{false};
      /** Set when creation failed, so draws stop retrying it. */
      PipelineCreationFailure failure;
@@ -4177,7 +4557,7 @@ index cf2e6f3..e6edb96 100644
      Pipeline() = default;
      Pipeline(const IPipelineLayoutProvider* pipeline_layout_provider)
          : pipeline_layout(pipeline_layout_provider) {}
-@@ -248,7 +262,9 @@ class VulkanPipelineCache {
+@@ -248,7 +288,9 @@ class VulkanPipelineCache {
          : pipeline(other.pipeline.load(std::memory_order_acquire)),
            pipeline_layout(other.pipeline_layout.load(std::memory_order_acquire)),
            is_placeholder(other.is_placeholder.load(std::memory_order_acquire)),
@@ -4188,7 +4568,7 @@ index cf2e6f3..e6edb96 100644
      Pipeline& operator=(const Pipeline& other) {
        if (this == &other) {
          return *this;
-@@ -259,6 +275,8 @@ class VulkanPipelineCache {
+@@ -259,6 +301,8 @@ class VulkanPipelineCache {
        is_placeholder.store(other.is_placeholder.load(std::memory_order_acquire),
                             std::memory_order_release);
        failure = other.failure;
@@ -4197,7 +4577,7 @@ index cf2e6f3..e6edb96 100644
        return *this;
      }
    };
-@@ -353,6 +371,9 @@ class VulkanPipelineCache {
+@@ -353,6 +397,9 @@ class VulkanPipelineCache {
    bool scaled_texture_offsets_;
    MathAccuracy vertex_math_;
    MathAccuracy texture_fetch_;
@@ -4207,7 +4587,7 @@ index cf2e6f3..e6edb96 100644
  
    string::StringBuffer ucode_disasm_buffer_;
    std::unique_ptr<SPIRVShaderTranslator> shader_translator_;
-@@ -390,6 +411,22 @@ class VulkanPipelineCache {
+@@ -390,6 +437,22 @@ class VulkanPipelineCache {
  
    const std::pair<const PipelineDescription, Pipeline>* last_pipeline_ = nullptr;
  
@@ -4230,6 +4610,24 @@ index cf2e6f3..e6edb96 100644
    void StorageWriteThread();
    gpu::ShaderStorage<Shader, PipelineStoredDescription> storage_;
  
+@@ -399,6 +462,17 @@ class VulkanPipelineCache {
+                       PipelineCreationArgumentsPriorityComparator>
+       creation_queue_;
+   size_t creation_threads_busy_ = 0;
++  /** What was created since the creation threads were last idle, for the log. */
++  u32 burst_creations_ = 0;
++  std::chrono::steady_clock::time_point burst_start_;
++  std::chrono::steady_clock::duration burst_work_{};
++  Costs costs_;
++  /** Shaders to translate, and those that are in this queue or in work: one job for a shader at a time. */
++  std::deque<VulkanShader::VulkanTranslation*> translation_queue_;
++  std::set<const Shader*> translating_;
++  std::atomic<u32> background_creations_{0};
++  /** Creates a queued pipeline on this thread, or waits for the creation thread that has it. */
++  void FinishQueuedPipeline(const Pipeline& pipeline);
+   std::unique_ptr<rex::platform::Event> creation_completion_event_;
+   bool creation_completion_set_event_ = false;
+   size_t creation_threads_shutdown_from_ = SIZE_MAX;
 diff --git a/src/gpu/xenos/vulkan/render_target_cache.cpp b/src/gpu/xenos/vulkan/render_target_cache.cpp
 index 05ae525..1692a33 100644
 --- a/src/gpu/xenos/vulkan/render_target_cache.cpp

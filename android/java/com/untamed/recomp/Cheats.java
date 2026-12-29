@@ -99,6 +99,11 @@ enum Cheats {
         return new File(folder(context), "cheats.txt");
     }
 
+    /** Another save may not have what the last one had. The game says it anew at its next start. */
+    static void forget(Context context) {
+        report(context).delete();
+    }
+
     private static File folder(Context context) {
         return new File(context.getExternalFilesDir(null), "untamed");
     }

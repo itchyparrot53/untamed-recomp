@@ -9,6 +9,9 @@ FONTS = {'android/res/font/saira.ttf': '9d050fc5a01c85f74c4257c207d50b55d1e40c37
          'site/assets/fonts/saira.woff2': '94cd9e4c85964bfd6b8eab30871f8b5b8cd063771feae72f4d8b8485bfc56488',
          'site/assets/fonts/saira-heavy.woff2': '02adfe5ea0130b299bfc47ebc2f2ab80baf97c8503a212b05e71fd7dbb481eca'}
 PICTURES = {'.webp': b'RIFF', '.png': b'\x89PNG', '.gif': b'GIF8'}
+# The launcher's own pictures and clicks, made by us. By name, so that nothing else can slip in beside them.
+LAUNCHER = {*(f'android/res/drawable-nodpi/{n}.webp' for n in ('dusk', 'dusk_off', 'dusk_full', 'dusk_bare', 'dusk_page', 'dust', 'grit', 'loading_1', 'loading_2', 'loading_3', 'loading_4')),
+            'android/res/raw/tick.wav', 'android/res/raw/press.wav'}
 GAME = {'.iso', '.xex', '.xexp', '.xiso', '.god', '.pe', '.so', '.apk', '.o', '.dll', '.exe', '.keystore', '.jks', '.p12'}
 
 
@@ -20,6 +23,7 @@ def problems(folder):
         if hashlib.sha256(data).hexdigest() == FONTS.get(f): continue
         if kind in GAME or data[:4] in (b'XEX1', b'XEX2'): bad.append(f'{f}: may not be here'); continue
         if f.startswith(('docs/', 'site/assets/')) and kind in PICTURES and data.startswith(PICTURES[kind]) and len(data) < 5_000_000: continue
+        if f in LAUNCHER and data[:4] == b'RIFF' and data[8:12] in (b'WEBP', b'WAVE') and len(data) < 400_000: continue
         if len(data) > 600_000 or b'\0' in data[:4096]: bad.append(f'{f}: large or not text')
         text = data.decode('utf-8', 'ignore')
         if re.search(r'^\s*(DEFINE_REX_FUNC|REX_FUNC)\(sub_8', text, re.M): bad.append(f'{f}: has game code')
