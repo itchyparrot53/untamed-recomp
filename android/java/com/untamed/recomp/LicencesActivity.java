@@ -59,7 +59,7 @@ public final class LicencesActivity extends Activity {
         LinearLayout.LayoutParams rest = new LinearLayout.LayoutParams(Ui.MATCH, 0, 1);
         rest.topMargin = Ui.dp(this, 10);
         page.addView(list, rest);
-        page.addView(Ui.secondary(this, "Back to the main screen", this::finish), Ui.wide(this, 10));
+        page.addView(Ui.secondary(this, "Back", this::finish), Ui.wide(this, 10));
         Ui.showPage(this, page);
     }
 
@@ -71,7 +71,7 @@ public final class LicencesActivity extends Activity {
                 pieces.add(String.join("\n", java.util.Arrays.asList(lines).subList(i, Math.min(lines.length, i + LINES))));
             }
         } catch (IOException e) {
-            pieces.add("The licences are missing from this app. They are in THIRD_PARTY.md of its source.");
+            pieces.add("The licences are missing from this copy of the app. You can read them in THIRD_PARTY.md, in its source code.");
         }
         return pieces;
     }

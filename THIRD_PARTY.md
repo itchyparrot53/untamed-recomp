@@ -2,11 +2,11 @@
 
 The app's own code is under the MIT licence. The parts below are other people's work and stay under their own licences.
 
-- The app starts the recompiler and the compiler as programs of their own. The recompiler is under the GPL: its source is
-  the ReXGlue SDK at tag v0.16.1 with the patch in `port/patches`, both public.
-- FFmpeg and libmspack are under the LGPL. They stand in `librexkernel.so` and `librexfilesystem.so`. You may change them:
-  the source is public, `scripts/setup.ps1` fetches the versions used, and the build scripts make those libraries again.
-- Graphics drivers are not part of the app. It fetches one from its maker's own page when you ask for it.
+- The app runs the recompiler and the compiler as separate programs. The recompiler is under the GPL. Its source is the
+  ReXGlue SDK at tag v0.16.1 with the patch in `port/patches`, and both are public.
+- FFmpeg and libmspack are under the LGPL. They are in `librexkernel.so` and `librexfilesystem.so`, and you may change
+  them: the source is public, `scripts/setup.ps1` downloads the versions used, and the build scripts rebuild those libraries.
+- Graphics drivers are not part of the app. It downloads one from its maker's own page when you ask for it.
 - The game itself is not part of the app or of its source. Nothing here gives you a right to it.
 
 The app shows all licence texts under **Licences**. `scripts/make-notices.py` writes this file.
@@ -48,7 +48,7 @@ The app shows all licence texts under **Licences**. `scripts/make-notices.py` wr
 
 ## Thanks
 
-Untamed Recompiled stands on [ReXGlue](https://github.com/rexglue/rexglue-sdk) and [Xenia](https://xenia.jp). Most of what
+Untamed Recompiled is built on [ReXGlue](https://github.com/rexglue/rexglue-sdk) and [Xenia](https://xenia.jp). Most of what
 makes it fast on a phone comes from [ProjectShift](https://github.com/punitr2007/ProjectShift) by Punit Ranjan.
 [yassinsolim](https://github.com/yassinsolim) and [XDroid360](https://github.com/udarmolota/XDroid360) showed how to build a
 game on the device; no code was taken from either. [libadrenotools](https://github.com/bylaws/libadrenotools) loads the Turnip

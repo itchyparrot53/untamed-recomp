@@ -90,8 +90,8 @@ public final class SetupActivity extends Activity {
             return;
         }
         begin("Step 1 of " + STEPS, "Find your disc image",
-                "This app contains no game. It plays your own copy: the .iso file you made from your MX vs. ATV Untamed disc. "
-                        + "The file is only read, never changed.");
+                "There's no game in this app. It plays your own copy, from the .iso file you made of your MX vs. ATV Untamed disc. The app only "
+                        + "reads the file and never changes it.");
         if (problem != null) {
             addProblem(problem);
         }
@@ -106,8 +106,8 @@ public final class SetupActivity extends Activity {
         }
         addSecondary("Back to the main screen", this::finish);
         if (copied == null && !Environment.isExternalStorageManager()) {
-            page.addView(Ui.text(this, "To find it, the app needs Android's access to all files. On the next screen, switch it on and come back. "
-                    + "The app only looks for .iso files, and nothing leaves your device. Leave it on, as the game is played from there.", 13, Ui.QUIET), Ui.wide(this, 12));
+            page.addView(Ui.text(this, "To find it, the app needs access to all files. Switch that on in the next screen, then come back here. The "
+                    + "app only looks for .iso files, and nothing leaves your device. Leave the access on, because the game plays from your .iso.", 13, Ui.QUIET), Ui.wide(this, 12));
         }
     }
 
@@ -123,7 +123,7 @@ public final class SetupActivity extends Activity {
             try {
                 startActivityForResult(new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION), ACCESS);
             } catch (ActivityNotFoundException none) {
-                showDisc("This device has no screen to give that access. Choose the file yourself instead.");
+                showDisc("This device doesn't have a screen for switching that on. Choose the file yourself instead.");
             }
         }
     }
@@ -132,7 +132,7 @@ public final class SetupActivity extends Activity {
         if (search != null) {
             return;
         }
-        begin("Step 1 of " + STEPS, "Looking for your disc image", "This takes some seconds, or longer with a large memory card.");
+        begin("Step 1 of " + STEPS, "Looking for your disc image", "This takes a few seconds, or longer with a large SD card.");
         ProgressBar busy = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         busy.setIndeterminate(true);
         busy.setIndeterminateTintList(ColorStateList.valueOf(Ui.GOLD));
@@ -154,7 +154,7 @@ public final class SetupActivity extends Activity {
             }
         }
         new Thread(() -> {
-            List<DiscSearch.Found> found = now.run(roots, folders -> runOnUiThread(() -> line.setText(folders + " folders so far")));
+            List<DiscSearch.Found> found = now.run(roots, folders -> runOnUiThread(() -> line.setText(folders + " folders checked")));
             runOnUiThread(() -> {
                 if (search == now) {
                     search = null;
@@ -181,16 +181,16 @@ public final class SetupActivity extends Activity {
             }
         }
         if (right.isEmpty()) {
-            begin("Step 1 of " + STEPS, "No disc image found", "There is no .iso of MX vs. ATV Untamed on this device that works. If yours is in a .zip or .7z, unpack it first. "
-                    + "If it is still on your PC, copy it to Downloads or to the memory card.");
+            begin("Step 1 of " + STEPS, "No disc image found", "There's no working .iso of MX vs. ATV Untamed on this device. If yours is in a "
+                    + ".zip or .7z, unpack it first. If it's still on your PC, copy it to Downloads or to your SD card.");
             for (DiscSearch.Found found : all) {
                 addProblem(explain(found.file.getName(), found.file.getPath(), found.problem) + "\n" + placeOf(found.file));
             }
-            addPrimary("LOOK AGAIN", this::search);
+            addPrimary("SEARCH AGAIN", this::search);
             addSecondary("Choose the file myself", this::pick);
         } else if (right.size() == 1) {
             File file = right.get(0);
-            begin("Step 1 of " + STEPS, "Is this your disc image?", "Found on this device. It is the right game, and it is whole.");
+            begin("Step 1 of " + STEPS, "Is this your disc image?", "This was on your device. It's the right game, and the file is complete.");
             TextView card = Ui.text(this, file.getName() + "\n" + placeOf(file), 16, Ui.WHITE);
             card.setBackground(Ui.card(this));
             int inside = Ui.dp(this, 14);
@@ -199,7 +199,8 @@ public final class SetupActivity extends Activity {
             addPrimary("YES, USE THIS ONE", () -> check(file.getPath()));
             addSecondary("Choose another file", this::pick);
         } else {
-            begin("Step 1 of " + STEPS, "Which one do you want to use?", "There are " + right.size() + " on this device. All are the right game and whole, so any of them will do.");
+            begin("Step 1 of " + STEPS, "Which one do you want to use?", "There are " + right.size() + " on this device. They're all complete "
+                    + "copies of the right game, so pick whichever you like.");
             Button first = null;
             for (File file : right) {
                 Button button = addSecondary(file.getName() + "\n" + placeOf(file), () -> check(file.getPath()));
@@ -235,7 +236,7 @@ public final class SetupActivity extends Activity {
         try {
             startActivityForResult(intent, PICK);
         } catch (ActivityNotFoundException e) {
-            showDisc("This device has no Files app to choose with. Copy the .iso into Android/data/" + getPackageName()
+            showDisc("This device doesn't have a Files app to choose a file with. Copy the .iso into Android/data/" + getPackageName()
                     + "/files from a PC, then open this screen again.");
         }
     }
@@ -245,7 +246,8 @@ public final class SetupActivity extends Activity {
         super.onActivityResult(request, result, data);
         if (request == ACCESS) {
             // This screen of Android's never says what the player chose.
-            showDisc(Environment.isExternalStorageManager() ? null : "The access is still off, so the app can't look for the file. You can also choose it yourself.");
+            showDisc(Environment.isExternalStorageManager() ? null : "Access is still off, so the app can't look for the file. You can choose it "
+                    + "yourself instead.");
             return;
         }
         if (request != PICK || result != RESULT_OK || data == null || data.getData() == null) {
@@ -255,7 +257,8 @@ public final class SetupActivity extends Activity {
         try {
             getContentResolver().takePersistableUriPermission(file, Intent.FLAG_GRANT_READ_URI_PERMISSION);
         } catch (SecurityException e) {
-            showDisc("Android gives no lasting access to files in that place. Move the .iso to Downloads or the SD card and choose it there.");
+            showDisc("Android won't let the app keep access to files in that folder. Move the .iso to Downloads or your SD card, then choose it "
+                    + "there.");
             return;
         }
         check(file.toString());
@@ -270,7 +273,7 @@ public final class SetupActivity extends Activity {
         stopSearch();
         isChecking = true;
         String name = Prefs.nameOf(this, disc);
-        begin("Step 2 of " + STEPS, "Checking your disc", "Making sure that " + name + " is whole and is the right game.");
+        begin("Step 2 of " + STEPS, "Checking your disc", "Making sure " + name + " is complete and is the right game.");
         bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         bar.setProgressTintList(ColorStateList.valueOf(Ui.GOLD));
         page.addView(bar, Ui.wide(this, 16));
@@ -283,7 +286,7 @@ public final class SetupActivity extends Activity {
             } catch (Disc.DiscException e) {
                 problem = explain(name, disc, e);
             } catch (IOException e) {
-                problem = name + " could not be read. If it is on an SD card or in the cloud, copy it to this device and try again.";
+                problem = name + " couldn't be read. If it's on an SD card or in the cloud, copy it to this device and try again.";
             }
             String found = problem;
             runOnUiThread(() -> {
@@ -309,16 +312,15 @@ public final class SetupActivity extends Activity {
         switch (e.problem) {
             case NOT_A_DISC:
                 if (lower.endsWith(".zip") || lower.endsWith(".7z") || lower.endsWith(".rar")) {
-                    return name + " is packed. Unpack it first, then choose the .iso that was inside.";
+                    return name + " is still packed. Unpack it first, then choose the .iso inside.";
                 }
-                return name + " is not an Xbox 360 disc image. The right file ends in .iso and is about 7 to 8 GB.";
+                return name + " isn't an Xbox 360 disc image. The right file ends in .iso and is about 7 to 8 GB.";
             case OTHER_GAME:
                 return name + " is an Xbox 360 disc, but not MX vs. ATV Untamed.";
             case OTHER_VERSION:
-                return name + " is MX vs. ATV Untamed, but another release than the one this app was made from, "
-                        + "so it would not run. The app has to be built again from that disc.";
+                return name + " is MX vs. ATV Untamed, but a different release from the one this app was made for, so it won't work.";
             case CUT_SHORT:
-                return name + " is not whole: the copy stopped early. Copy it to this device again and choose it once more.";
+                return name + " is incomplete because the copy stopped early. Copy it to this device again, then choose it once more.";
             default:
                 return name + " is damaged. Make a new copy from your disc, or copy the file to this device again.";
         }
@@ -331,8 +333,8 @@ public final class SetupActivity extends Activity {
             afterBuild();
             return;
         }
-        begin("Step 3 of " + STEPS, "Building the game", "This app holds no game code. It now makes the game for this device from your disc. "
-                + "That takes some minutes and happens once. The device gets warm. You can do something else meanwhile.");
+        begin("Step 3 of " + STEPS, "Building the game", "The app now builds the game for this device from your disc. This takes a few minutes and "
+                + "only happens once. Your device will get warm, and you can use it for other things while it builds.");
         showBeside(true);
         bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         bar.setProgressTintList(ColorStateList.valueOf(Ui.GOLD));
@@ -346,7 +348,7 @@ public final class SetupActivity extends Activity {
                 addProblem(BuildService.problem());
             }
             boolean isFresh = !new java.io.File(getFilesDir(), "game-build").exists();
-            addPrimary(isFresh ? "BUILD THE GAME" : "GO ON BUILDING", this::startBuild);
+            addPrimary(isFresh ? "BUILD THE GAME" : "CONTINUE BUILDING", this::startBuild);
             addSecondary("Later", this::finish);
             buildButton = null;
         }
@@ -416,14 +418,14 @@ public final class SetupActivity extends Activity {
         boolean isAlone = getIntent().getBooleanExtra(CONTROLS, false);
         boolean isTouch = prefs.isOn(Prefs.TOUCH);
         begin(isAlone ? "Controls" : "Step 4 of " + STEPS, "Choose your controls",
-                "With a controller: press any button on it, so you know that the game will hear it. The right trigger is the gas, "
-                        + "the left trigger the brake, and the left stick steers. Without one: play with buttons on the screen.");
-        padLine = Ui.text(this, "Waiting for a button…", 16, Ui.WHITE);
+                "If you have a controller, press any button to check that it works. Use the right trigger to accelerate, the left trigger to brake "
+                        + "and the left stick to steer. If you don't have one, you can play with buttons on the screen.");
+        padLine = Ui.text(this, "Press a button on your controller…", 16, Ui.WHITE);
         padLine.setBackground(Ui.card(this));
         int inside = Ui.dp(this, 14);
         padLine.setPadding(inside, inside, inside, inside);
         page.addView(padLine, Ui.wide(this, 14));
-        touchButton = addSecondary(isTouch ? "Turn off the on-screen controls" : "Use on-screen controls", () -> {
+        touchButton = addSecondary(isTouch ? "Turn off on-screen controls" : "Use on-screen controls", () -> {
             prefs.setOn(Prefs.TOUCH, !isTouch);
             finishSetup();
         });
@@ -479,8 +481,8 @@ public final class SetupActivity extends Activity {
 
     private void showReady() {
         begin("Done", "Ready to play",
-                "Keep your .iso file where it is: the game plays from it. The first start and each new track may stutter "
-                        + "a little while the graphics are prepared. That happens once.");
+                "Leave your .iso file where it is, because the game plays from it. The first start and each new track may stutter a little while "
+                        + "the graphics are prepared. That only happens once.");
         showBeside(true);
         addPrimary("PLAY", () -> {
             startActivity(new Intent(this, GameActivity.class));

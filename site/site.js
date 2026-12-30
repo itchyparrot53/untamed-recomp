@@ -7,11 +7,11 @@ const $ = id => document.getElementById(id);
 
 const SAYS = {
   'not-a-disc': (name, packed) => packed
-    ? [`${name} is packed.`, 'Unpack it first, then choose the .iso that was inside.']
+    ? [`${name} is a packed file.`, 'Unpack it first, then choose the .iso inside.']
     : [`${name} isn’t an Xbox 360 disc.`, 'The right file ends in .iso and is about 7 to 8 GB.'],
   'other-game': name => [`${name} is another game.`, 'It’s an Xbox 360 disc, but not MX vs. ATV Untamed.'],
-  'other-version': () => ['Right game, wrong release.', 'Only the World version works with this app.'],
-  'cut-short': name => [`${name} isn’t whole.`, 'The copy stopped early. Copy it again.'],
+  'other-version': () => ['That’s the right game, but the wrong release.', 'Only the World version works with this app.'],
+  'cut-short': name => [`${name} isn’t complete.`, 'The copy stopped early. Copy it again.'],
   damaged: name => [`${name} is damaged.`, 'Make a new copy from your disc.'],
 };
 
@@ -29,7 +29,7 @@ async function look(file) {
   let result;
   try {
     await check(file);
-    result = ['good', ['It’s the right disc, and it’s whole.', 'Copy it to your device, and you’re ready.']];
+    result = ['good', ['It’s the right disc, and it’s complete.', 'Copy it to your device and you’re ready.']];
   } catch (e) {
     result = ['bad', e.problem ? SAYS[e.problem](file.name, /\.(zip|7z|rar)$/i.test(file.name)) : ['Your browser couldn’t read that file.', 'Try again, or let the app check it.']];
   }

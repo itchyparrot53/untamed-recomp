@@ -7,8 +7,8 @@ import java.util.Locale;
  * The most frames, colours, sound and controls are the player's own and stay as they are.
  */
 enum Quality {
-    LOW("Low", 1, 40, 0.92f, "The fastest and coolest. The console's own detail, with simpler trees and grass only close by."),
-    MEDIUM("Medium", 1, 70, 1, "The console's own detail on a sharper screen. Far trees are a little simpler, which is hard to see."),
+    LOW("Low", 1, 40, 0.92f, "The fastest and coolest. The console's own detail, with simpler trees and less grass in the distance."),
+    MEDIUM("Medium", 1, 70, 1, "The console's own detail on a sharper screen. Distant trees are a little simpler, but it's hard to spot."),
     HIGH("High", 2, 100, 1.65f, "Twice the console's detail. Distant riders, fences and signs are much clearer."),
     BEST("Best", 4, 100, 2.7f, "Four times the console's detail. The best looking, for the fastest devices only.");
 
@@ -21,7 +21,7 @@ enum Quality {
     final int detail;
     /** How far away trees and grass are drawn, in percent. */
     final int scenery;
-    /** The time for a frame as a multiple of Medium's, measured on an AYN Thor. */
+    /** The time for a frame as a multiple of Medium's, measured on an AYN Thor. It's about the same with Turnip R4. */
     private final float cost;
 
     Quality(String title, int detail, int scenery, float cost, String about) {
@@ -45,7 +45,7 @@ enum Quality {
 
     static String name(Prefs prefs) {
         Quality now = current(prefs);
-        return now == null ? "Your own" : now.title;
+        return now == null ? "Custom" : now.title;
     }
 
     void choose(Prefs prefs) {

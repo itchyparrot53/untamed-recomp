@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">MX vs ATV Untamed</string>
+    <string name="app_name">Untamed Recompiled</string>
     <color name="coal">#0E0D0D</color>
     <style name="Launcher" parent="@android:style/Theme.DeviceDefault.NoActionBar">
         <item name="android:windowBackground">@color/coal</item>

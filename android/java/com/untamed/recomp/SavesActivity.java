@@ -58,10 +58,10 @@ public final class SavesActivity extends Activity {
         long backup = prefs.lastBackup();
         page.removeAllViews();
         page.addView(Ui.heading(this, "Saves"));
-        page.addView(Ui.text(this, "The game saves by itself in this app's own folder. Updating the app keeps your progress, but uninstalling the app deletes it. "
-                + "A backup is one small file that you keep where you like, and it works on another device too.", 14, Ui.TEXT), Ui.wide(this, 4));
+        page.addView(Ui.text(this, "The game saves automatically to this app's own folder. Updating the app keeps your progress, but uninstalling "
+                + "the app deletes it. A backup is one small file that you can keep anywhere, and it works on other devices too.", 14, Ui.TEXT), Ui.wide(this, 4));
         TextView now = Ui.text(this, (saved == 0 ? "No save on this device yet." : "Last saved " + day(saved) + ".") + "\n"
-                + (backup == 0 ? "No backup made yet." : "Last backup " + day(backup) + (backup < saved ? ". You have played since then." : ".")), 15, Ui.WHITE);
+                + (backup == 0 ? "No backup yet." : "Last backup " + day(backup) + (backup < saved ? ". You've played since then." : ".")), 15, Ui.WHITE);
         addCard(now);
         if (!notice.isEmpty()) {
             TextView view = Ui.text(this, notice, 15, isProblem ? Ui.WARNING : Ui.GOLD_LIGHT);
@@ -78,10 +78,10 @@ public final class SavesActivity extends Activity {
             page.addView(restore, Ui.wide(this, 8));
             first = first == null ? restore : first;
             if (saves.canUndo()) {
-                page.addView(Ui.secondary(this, "Bring back the saves from before the last restore", this::askUndo), Ui.wide(this, 8));
+                page.addView(Ui.secondary(this, "Undo the last restore", this::askUndo), Ui.wide(this, 8));
             }
         }
-        Button back = Ui.secondary(this, "Back to the main screen", this::finish);
+        Button back = Ui.secondary(this, "Back", this::finish);
         page.addView(back, Ui.wide(this, 8));
         (first == null ? back : first).requestFocus();
     }
@@ -106,7 +106,7 @@ public final class SavesActivity extends Activity {
     /** A running game writes its save whenever it likes, and would write over a restored one. */
     private boolean isGameInTheWay() {
         if (Prefs.isGameRunning(this)) {
-            tell("The game is still running. Open its menu, choose Exit the game, and come back.", true);
+            tell("The game is still running. Open its menu, choose Exit the game, then come back.", true);
             return true;
         }
         return false;
@@ -131,7 +131,7 @@ public final class SavesActivity extends Activity {
         try {
             startActivityForResult(what, request);
         } catch (ActivityNotFoundException e) {
-            tell("This device has no Files app to choose with.", true);
+            tell("This device doesn't have a Files app to choose a file with.", true);
         }
     }
 
@@ -150,7 +150,7 @@ public final class SavesActivity extends Activity {
                     if (in == null) {
                         throw new IOException("no data");
                     }
-                    return "The backup was saved " + day(Prefs.saves(this).read(in)) + ".";
+                    return "This backup is from " + day(Prefs.saves(this).read(in)) + ".";
                 }
             }, this::askRestore);
         }
@@ -191,10 +191,10 @@ public final class SavesActivity extends Activity {
             return;
         }
         tell("", false);
-        Ui.ask(this, "Restore this backup?", about + " It takes the place of the saves on this device, which were last saved " + day(saves.lastSaved())
-                        + ". You can bring those back afterwards.",
+        Ui.ask(this, "Restore this backup?", about + " It will replace the saves on this device, which were last saved " + day(saves.lastSaved())
+                        + ". You can undo this afterwards.",
                 new Ui.Answer("Restore the backup", this::restore),
-                new Ui.Answer("Keep what is here", null));
+                new Ui.Answer("Cancel", null));
     }
 
     private void restore() {
@@ -202,20 +202,21 @@ public final class SavesActivity extends Activity {
             work("Restoring…", () -> {
                 Prefs.saves(this).restore();
                 Cheats.forget(this);
-                return "Restored. The game will go on from this save.";
+                return "Restored. The game will carry on from this save.";
             }, null);
         }
     }
 
     private void askUndo() {
         if (!isGameInTheWay()) {
-            Ui.ask(this, "Bring back the earlier saves?", "They take the place of the saves that are here now. You can change back again.",
-                    new Ui.Answer("Bring them back", () -> work("Bringing them back…", () -> {
+            Ui.ask(this, "Undo the last restore?", "This puts back the saves you had before it. You can swap them again if you change your "
+                    + "mind.",
+                    new Ui.Answer("Undo the restore", () -> work("Putting your saves back…", () -> {
                         Prefs.saves(this).undo();
                         Cheats.forget(this);
-                        return "Done. The saves from before the last restore are back.";
+                        return "Done. The saves you had before the last restore are back.";
                     }, null)),
-                    new Ui.Answer("Leave it as it is", null));
+                    new Ui.Answer("Cancel", null));
         }
     }
 
@@ -236,7 +237,8 @@ public final class SavesActivity extends Activity {
                 failed = true;
             } catch (IOException | RuntimeException e) {
                 android.util.Log.w("untamed", "saves", e);
-                said = "That did not work. Is there enough free storage, and can the app use that place? Your saves are as they were.";
+                said = "That didn't work. Check that there's enough free storage and that the app can use that folder. Your saves haven't been "
+                        + "changed.";
                 failed = true;
             }
             String last = said;

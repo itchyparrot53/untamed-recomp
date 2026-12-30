@@ -1,5 +1,5 @@
 **What does this change, and why?**
 
-**How did you try it?** Which device, and what did you play?
+**How did you test it?** Tell us which device you used and what you played.
 
-- [ ] There is nothing from the game in it: no files, no program, no code made from it
+- [ ] There is nothing from the game in it: no files, no program, and no code made from it

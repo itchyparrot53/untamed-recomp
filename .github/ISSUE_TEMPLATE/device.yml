@@ -5,7 +5,7 @@ body:
   - type: input
     id: device
     attributes:
-      label: Which device?
+      label: Which device do you have?
       placeholder: AYN Odin 2, Android 13, 12 GB
     validations:
       required: true
@@ -13,11 +13,11 @@ body:
     id: how
     attributes:
       label: How did it go?
-      options: [Plays well, Plays with problems, Starts but can't be played, Doesn't start, The game couldn't be built]
+      options: [It plays well, It plays with problems, It starts but I can't play, It doesn't start, The game wouldn't build]
     validations:
       required: true
   - type: textarea
     id: more
     attributes:
       label: Tell us more
-      description: How long did the build take? How many frames per second in free ride? Which driver? What did you play?
+      description: How long did the build take? What frame rate do you get in free ride? Which graphics driver do you use? What did you play?

@@ -104,7 +104,7 @@ final class TouchPad extends View {
         new Control("stick", STICK, "", "Steer", Ui.WHITE, 0.135f, 0.70f, 136),
         new Control("cross", CROSS, "", "", Ui.WHITE, 0.315f, 0.82f, 98),
         new Control("clutch", LB, "LB", "Clutch", Ui.WHITE, 0.065f, 0.33f, 60),
-        new Control("gas", GAS, "RT", "Gas", Ui.GOLD_LIGHT, 0.905f, 0.74f, 104),
+        new Control("gas", GAS, "RT", "Throttle", Ui.GOLD_LIGHT, 0.905f, 0.74f, 104),
         new Control("brake", BRAKE, "LT", "Brake", Ui.RED_LIGHT, 0.765f, 0.85f, 78),
         new Control("a", A, "A", "Scrub", 0xFF7BD35B, 0.795f, 0.585f, 56),
         new Control("b", B, "B", "Stunt 2", 0xFFF0605A, 0.865f, 0.435f, 56),
@@ -465,6 +465,8 @@ final class TouchPad extends View {
         words.setAlpha(strength);
         float size = half * (isPedal ? 0.52f : control.isWide() ? 0.40f : control.name.length() > 1 ? 0.62f : 0.80f);
         words.setTextSize(size);
+        float room = half * 1.6f;
+        if (words.measureText(large) > room) words.setTextSize(size * room / words.measureText(large));  // the word stays inside its button
         canvas.drawText(large, x, y + size * (control.isWide() ? 0.06f : 0.18f), words);
         words.setColor(held ? 0xFF140D02 : Ui.WHITE);
         words.setAlpha(210 * strength / 255);

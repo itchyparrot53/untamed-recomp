@@ -92,7 +92,8 @@ public final class BuildService extends Service {
                 found = e.getMessage();
             } catch (IOException | RuntimeException e) {
                 android.util.Log.e("untamed", "the build failed", e);
-                found = "The build stopped with an error. The build report under Game logs says what happened. Trying again goes on where it was.";
+                found = "Something went wrong and the build stopped. Try again and it will carry on from where it left off. If it keeps happening, "
+                        + "make a support pack under Game logs.";
             }
             String result = mine.isStopped() ? null : found;
             MAIN.post(() -> {

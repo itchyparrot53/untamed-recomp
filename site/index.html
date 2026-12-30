@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Untamed Recompiled">
 <meta property="og:title" content="Untamed, on Android">
-<meta property="og:description" content="No emulator. Just your disc. MX vs. ATV Untamed as a real Android program.">
+<meta property="og:description" content="No emulator. Just your disc. MX vs. ATV Untamed as a real Android app.">
 <meta property="og:url" content="https://itchyparrot53.github.io/untamed-recomp/">
 <meta property="og:image" content="https://itchyparrot53.github.io/untamed-recomp/assets/share.png">
 <meta property="og:image:width" content="1200">
@@ -52,6 +52,7 @@
   <a href="#check">Check your disc</a>
   <a href="#speed">Speed</a>
   <a href="#questions">Questions</a>
+  <a href="https://discord.gg/64KWWEbAGR">Discord</a>
   <a href="https://github.com/itchyparrot53/untamed-recomp">GitHub</a>
 </nav>
 
@@ -60,12 +61,12 @@
     <canvas class="hero-scene" id="scene" aria-hidden="true"></canvas>
     <div class="container hero-inner">
       <div class="hero-words">
-        <a class="pill" href="https://github.com/itchyparrot53/untamed-recomp/blob/main/CHANGELOG.md"><span>Early version</span><b>v1.2.0</b></a>
+        <a class="pill" href="https://github.com/itchyparrot53/untamed-recomp/blob/main/CHANGELOG.md"><span>Early version</span><b>v1.2.1</b></a>
         <h1 class="display">
           <span>Untamed, on Android.</span>
           <span class="second">No emulator. Just your disc.</span>
         </h1>
-        <p class="lede">MX vs. ATV Untamed, the 2007 Xbox 360 game, as a real Android program. The app builds it on your handheld, from your own disc.</p>
+        <p class="lede">MX vs. ATV Untamed, the 2007 Xbox 360 game, as a real Android app. It builds the game on your handheld from your own disc.</p>
         <div class="hero-buttons">
           <a class="btn btn-red btn-lg" href="https://github.com/itchyparrot53/untamed-recomp/releases/latest/download/Untamed.apk">Download the app</a>
           <a class="btn btn-lg" href="#download">See what you need</a>
@@ -76,8 +77,8 @@
     <div class="container">
       <ul class="numbers" aria-label="The app in numbers">
         <li><b>48 MB</b><span>to download</span></li>
-        <li><b>2 minutes</b><span>or so to build, once</span></li>
-        <li><b>4&times;</b><span>the console&rsquo;s pixels, if you like</span></li>
+        <li><b>2 minutes</b><span>to build, just once</span></li>
+        <li><b>4&times;</b><span>as many pixels, if you want</span></li>
         <li><b>0</b><span>game files inside</span></li>
       </ul>
     </div>
@@ -91,7 +92,7 @@
       </div>
       <div class="tour">
         <div class="tabs" role="tablist" aria-label="Screens of the app">
-          <button role="tab" id="tab-setup" aria-controls="shot-setup" aria-selected="true" type="button">Set-up</button>
+          <button role="tab" id="tab-setup" aria-controls="shot-setup" aria-selected="true" type="button">Setup</button>
           <button role="tab" id="tab-main" aria-controls="shot-main" aria-selected="false" tabindex="-1" type="button">Main screen</button>
           <button role="tab" id="tab-settings" aria-controls="shot-settings" aria-selected="false" tabindex="-1" type="button">Settings</button>
           <button role="tab" id="tab-menu" aria-controls="shot-menu" aria-selected="false" tabindex="-1" type="button">In the game</button>
@@ -99,23 +100,23 @@
         </div>
         <figure role="tabpanel" id="shot-setup" aria-labelledby="tab-setup">
           <img src="assets/shots/setup.webp" width="1600" height="900" loading="lazy" alt="Step 1 of 4: Find your disc image, with a large red button that says Find it for me.">
-          <figcaption>Four steps. It finds your disc image, checks it, and says what is wrong if it can&rsquo;t use it.</figcaption>
+          <figcaption>Setup has four steps. The app finds your disc image, checks it, and tells you what&rsquo;s wrong if it can&rsquo;t use it.</figcaption>
         </figure>
         <figure role="tabpanel" id="shot-main" aria-labelledby="tab-main" hidden>
           <img src="assets/shots/main.webp" width="1600" height="900" loading="lazy" alt="The main screen: a large Play button, your disc, controls, saves, cheats and settings, beside a motocross bike, an ATV and a buggy at sunset.">
-          <figcaption>After that, it opens here. Everything works from the controller.</figcaption>
+          <figcaption>After that, the app opens here. You can do everything with a controller.</figcaption>
         </figure>
         <figure role="tabpanel" id="shot-settings" aria-labelledby="tab-settings" hidden>
           <img src="assets/shots/settings.webp" width="1600" height="900" loading="lazy" alt="The settings: quality from Low to Best with Medium chosen, and the graphics driver.">
-          <figcaption>One choice from Low to Best, or every setting by hand.</figcaption>
+          <figcaption>Choose one quality from Low to Best, or change every setting yourself.</figcaption>
         </figure>
         <figure role="tabpanel" id="shot-menu" aria-labelledby="tab-menu" hidden>
           <img src="assets/shots/menu.webp" width="1600" height="900" loading="lazy" alt="A menu over the paused game: Resume, Quality, Speed test, Picture, Sound and controls, Cheats and Exit the game.">
-          <figcaption>Our own menu, over the game. Change the picture or the cheats without leaving your ride.</figcaption>
+          <figcaption>Our own menu opens over the game, so you can change the picture or the cheats without leaving your ride.</figcaption>
         </figure>
         <figure role="tabpanel" id="shot-speed" aria-labelledby="tab-speed" hidden>
-          <img src="assets/shots/speed.webp" width="1600" height="900" loading="lazy" alt="The speed test's result: best looks Medium, best speed Low. Medium ran at 44 frames per second, 36 at the slowest.">
-          <figcaption>Ride for a few seconds, and it suggests the right quality for your device.</figcaption>
+          <img src="assets/shots/speed.webp" width="1600" height="900" loading="lazy" alt="The speed test's result: best looks Medium, best speed Low. Medium averaged 44 frames per second, and 36 at its slowest.">
+          <figcaption>Ride for 25 seconds and it suggests the right quality for your device.</figcaption>
         </figure>
       </div>
     </div>
@@ -129,19 +130,19 @@
       </div>
       <ol class="cards steps">
         <li class="card">
-          <div class="peek" aria-hidden="true"><span class="dim">Download/</span><span>Untamed.iso <span class="dim">7.3 GB</span></span><span class="ok">Right disc, and it&rsquo;s whole</span></div>
+          <div class="peek" aria-hidden="true"><span class="dim">Download/</span><span>Untamed.iso <span class="dim">7.3 GB</span></span><span class="ok">Right disc, and it&rsquo;s complete</span></div>
           <h3>Copy your disc</h3>
-          <p>Put the <code>.iso</code> in Downloads, or on the memory card. It stays there, and is only ever read.</p>
+          <p>Put the <code>.iso</code> in Downloads, or on your SD card. It stays there, and the app never changes it.</p>
         </li>
         <li class="card">
           <div class="peek" aria-hidden="true"><span class="dim">Xbox 360 program</span><span>C++ <span class="dim">then ARM64</span></span><span class="build"></span></div>
           <h3>Build the game</h3>
-          <p>The app turns the game&rsquo;s program into C++, then into one for your device. The compiler is inside.</p>
+          <p>The app translates the game&rsquo;s program to C++ and compiles it for your device. The compiler is built in.</p>
         </li>
         <li class="card">
           <div class="peek peek-play" aria-hidden="true"><span class="play">Play</span></div>
           <h3>Press Play</h3>
-          <p>From now on, that&rsquo;s all. Updates keep your saves, and rarely need a new build.</p>
+          <p>From now on, that&rsquo;s all you do. Updates keep your saves and rarely need a new build.</p>
         </li>
       </ol>
     </div>
@@ -153,12 +154,12 @@
         <p class="label">Check your disc</p>
         <h2 class="h2" id="checkTitle"><span>Is it the right one?</span> <span class="second">Find out here.</span></h2>
         <p class="body">Only one release of the game works. Check your <code>.iso</code> before you copy all 7 GB of it.</p>
-        <p class="body">Nothing is uploaded. Your browser reads a few small parts of the file, where it is. This page isn&rsquo;t even allowed to connect to anything.</p>
+        <p class="body">Nothing is uploaded. Your browser reads a few small parts of the file on your own device. This page isn&rsquo;t even allowed to connect to anything.</p>
       </div>
       <div class="drop" id="drop">
         <div class="disc" aria-hidden="true"></div>
         <p class="verdict" id="verdict" role="status">Choose your disc file, or drop it here.</p>
-        <p class="more" id="verdictMore">It takes a second or two.</p>
+        <p class="more" id="verdictMore">This takes a second or two.</p>
         <input class="visually-hidden" type="file" id="file" tabindex="-1" accept=".iso,application/x-iso9660-image,application/octet-stream" aria-label="Your disc file">
         <button class="btn btn-gold" type="button" id="choose">Choose the file</button>
       </div>
@@ -170,8 +171,8 @@
       <div>
         <p class="label">The picture</p>
         <h2 class="h2" id="pictureTitle"><span>Same game.</span> <span class="second">More of it.</span></h2>
-        <p class="body">The console drew 1280 &times; 720. Detail 4 draws four times as many pixels, so leaves, fences and tyre tracks show what was always there.</p>
-        <p class="body">No AI, and no new artwork. Only the game&rsquo;s own, drawn properly. <a href="https://github.com/itchyparrot53/untamed-recomp/blob/main/docs/picture.md">See how we did it</a></p>
+        <p class="body">The console drew 1280 &times; 720. Detail 4 draws four times as many pixels, so you can finally see all the detail in the leaves, fences and tyre tracks.</p>
+        <p class="body">There&rsquo;s no AI and no new artwork. It&rsquo;s the game&rsquo;s own, drawn properly. <a href="https://github.com/itchyparrot53/untamed-recomp/blob/main/docs/picture.md">See how we did it</a></p>
       </div>
       <figure>
         <div class="compare" id="compare">
@@ -192,17 +193,17 @@
       <div>
         <p class="label">Speed</p>
         <h2 class="h2" id="speedTitle"><span>Real numbers.</span> <span class="second">One real device.</span></h2>
-        <p class="body">Frames per second in the same free ride, measured on an AYN Thor with a Snapdragon 8 Gen 2 and 16 GB. It&rsquo;s the only device it has been tried on.</p>
-        <p class="body">Hold it at 30 or 40 to keep the device cool and the battery full for longer.</p>
+        <p class="body">Frames per second in the same free ride, measured on an AYN Thor with a Snapdragon 8 Gen 2 and 16 GB. It&rsquo;s the only device we&rsquo;ve tried. The driver was StevenMXZ Turnip v27.0.0-R4, which is about 15% faster than the built-in one.</p>
+        <p class="body">Limit it to 30 or 40 to keep the device cool and make the battery last longer.</p>
       </div>
       <div>
         <dl class="bars">
-          <div><dt>Low</dt><dd><svg viewBox="0 0 60 1" preserveAspectRatio="none" aria-hidden="true"><rect width="46" height="1"/></svg><b>46</b></dd></div>
-          <div><dt>Medium <small>from the start</small></dt><dd><svg viewBox="0 0 60 1" preserveAspectRatio="none" aria-hidden="true"><rect width="42" height="1"/></svg><b>42</b></dd></div>
-          <div><dt>High</dt><dd><svg viewBox="0 0 60 1" preserveAspectRatio="none" aria-hidden="true"><rect width="25" height="1"/></svg><b>25</b></dd></div>
-          <div><dt>Best</dt><dd><svg viewBox="0 0 60 1" preserveAspectRatio="none" aria-hidden="true"><rect width="15" height="1"/></svg><b>15</b></dd></div>
+          <div><dt>Low</dt><dd><svg viewBox="0 0 60 1" preserveAspectRatio="none" aria-hidden="true"><rect width="55" height="1"/></svg><b>55</b></dd></div>
+          <div><dt>Medium <small>default</small></dt><dd><svg viewBox="0 0 60 1" preserveAspectRatio="none" aria-hidden="true"><rect width="49" height="1"/></svg><b>49</b></dd></div>
+          <div><dt>High</dt><dd><svg viewBox="0 0 60 1" preserveAspectRatio="none" aria-hidden="true"><rect width="28" height="1"/></svg><b>28</b></dd></div>
+          <div><dt>Best</dt><dd><svg viewBox="0 0 60 1" preserveAspectRatio="none" aria-hidden="true"><rect width="18" height="1"/></svg><b>18</b></dd></div>
         </dl>
-        <p class="note">Menus run at 60. <b>Not tried on a device yet:</b> a whole race, career, long sessions, split screen and system link. The first time you ride on a track, some scenery fills in over about half a minute.</p>
+        <p class="note">Menus run at 60. <b>Not tested on a device yet:</b> a whole race, career, long sessions, backups, split screen and system link. The first time you ride on a track, some scenery takes about half a minute to fill in.</p>
       </div>
     </div>
   </section>
@@ -214,11 +215,11 @@
         <h2 class="h2" id="moreTitle"><span>Everything it needs.</span> <span class="second">Nothing it doesn&rsquo;t.</span></h2>
       </div>
       <ul class="cards features">
-        <li class="card"><h3>Your controller, or your thumbs</h3><p>Built in, Bluetooth, or buttons on the screen. The app itself works from the controller too.</p></li>
-        <li class="card"><h3>Cheats without the codes</h3><p>Own the whole shop, fill your purse, open every series, or drive the 12 vehicles that the shop hides.</p></li>
-        <li class="card"><h3>Saves that stay</h3><p>Back them up to one file, and bring them back here or on another device. Updates keep them. Only uninstalling deletes them.</p></li>
-        <li class="card"><h3>Graphics drivers</h3><p>Use your device&rsquo;s own, or get a Turnip one in one press.</p></li>
-        <li class="card"><h3>No account, no tracking</h3><p>It goes online for a driver when you ask, and once a day to look for a newer version. You can turn that off.</p></li>
+        <li class="card"><h3>Your controller, or your thumbs</h3><p>Use a built-in or Bluetooth controller, or buttons on the screen. The app&rsquo;s own menus work with a controller too.</p></li>
+        <li class="card"><h3>Cheats without the codes</h3><p>Get everything in the shop, all the money you need, every series, and the 12 vehicles that the shop hides.</p></li>
+        <li class="card"><h3>Saves that stay</h3><p>Back them up to one file and restore them here or on another device. Updates keep your saves. Only uninstalling deletes them.</p></li>
+        <li class="card"><h3>Graphics drivers</h3><p>The app marks the best one for this game, and you get it with one press.</p></li>
+        <li class="card"><h3>No account, no tracking</h3><p>The app only goes online to download a driver when you ask, and once a day to look for a newer version. You can turn that off.</p></li>
         <li class="card"><h3>Made in the open</h3><p>GitHub builds every download from the public code. <a href="https://github.com/itchyparrot53/untamed-recomp/blob/main/docs/how-it-works.md">See how it works</a></p></li>
       </ul>
     </div>
@@ -232,12 +233,13 @@
       </div>
       <div class="faq">
         <details><summary>Where do I get the game?</summary><p>From your own Xbox 360 disc. There is no game in the app, or anywhere in the source. We can&rsquo;t help you find game files, so please don&rsquo;t ask.</p></details>
-        <details><summary>Is it really not an emulator?</summary><p>An emulator reads the console&rsquo;s program while you play, and acts it out. Here, that program is translated once, compiled for your device, and then runs by itself. The console&rsquo;s system and graphics are still done by <a href="https://github.com/rexglue/rexglue-sdk">ReXGlue</a>, which grew out of the emulator <a href="https://xenia.jp">Xenia</a>.</p></details>
-        <details><summary>Will it run on my phone?</summary><p>It may, if it has Android 13 and a Snapdragon with Adreno 7xx graphics. Only an AYN Thor has been tried. If you try another, <a href="https://github.com/itchyparrot53/untamed-recomp/issues/new/choose">say how it went</a>.</p></details>
-        <details><summary>Does it get hot?</summary><p>Yes, on long rides. Choose 30 or 40 frames a second in the settings. It helps more than anything else.</p></details>
-        <details><summary>Does another release of the game work?</summary><p>No. The app checks for the World version, because it is made for that exact program. <a href="#check">Check yours above.</a></p></details>
-        <details><summary>How do I update it?</summary><p>Download the new version and install it over the old one. Your saves and settings stay. Sometimes the app asks to build the game again. Don&rsquo;t uninstall first: that deletes your saves.</p></details>
-        <details><summary>Is it free?</summary><p>Yes. Our own code is open source under the MIT licence, with nothing to buy. The parts made by others keep <a href="https://github.com/itchyparrot53/untamed-recomp/blob/main/THIRD_PARTY.md">their own licences</a>.</p></details>
+        <details><summary>Is it really not an emulator?</summary><p>An emulator reads the console&rsquo;s program while you play and acts it out. Here, that program is translated once, compiled for your device, and then runs by itself. Something still has to do the job of the console&rsquo;s system and graphics chip. That&rsquo;s <a href="https://github.com/rexglue/rexglue-sdk">ReXGlue</a>, which grew out of the emulator <a href="https://xenia.jp">Xenia</a>.</p></details>
+        <details><summary>Will it run on my phone?</summary><p>It may, if it has Android 13 and a Snapdragon with Adreno 7xx graphics. We&rsquo;ve only tried an AYN Thor. If you try another device, <a href="https://github.com/itchyparrot53/untamed-recomp/issues/new/choose">tell us how it went</a>.</p></details>
+        <details><summary>Does it get hot?</summary><p>Yes, on long rides. Set the frame rate limit to 30 or 40 in the settings. It helps more than anything else.</p></details>
+        <details><summary>Will a different release of the game work?</summary><p>No. The app only works with the World version, because it&rsquo;s made for that exact program. <a href="#check">Check yours above.</a></p></details>
+        <details><summary>How do I update it?</summary><p>Download the new version and install it over the old one. Your saves and settings stay. Sometimes the app asks you to build the game again. Don&rsquo;t uninstall it first, because that deletes your saves.</p></details>
+        <details><summary>Where can I get help?</summary><p><a href="https://discord.gg/64KWWEbAGR">Join us on Discord</a> and ask. You can also tell us how it runs on your device, or just have a chat.</p></details>
+        <details><summary>Is it free?</summary><p>Yes. Our own code is open source under the MIT licence, and there&rsquo;s nothing to buy. Parts made by other people keep <a href="https://github.com/itchyparrot53/untamed-recomp/blob/main/THIRD_PARTY.md">their own licences</a>.</p></details>
       </div>
     </div>
   </section>
@@ -255,6 +257,7 @@
           <ul class="list">
             <li><b>A device</b> with Android 13 or newer, and a Snapdragon with Adreno 7xx graphics</li>
             <li><b>Your own disc,</b> <i>MX vs. ATV Untamed (World)</i>, as an <code>.iso</code> of about 7.3 GB</li>
+            <li><b>The recommended driver,</b> about 3 MB, if you want the best speed. The app downloads it for you</li>
             <li><b>About 1.5 GB more</b> of free space while it builds</li>
           </ul>
         </div>
@@ -263,11 +266,11 @@
           <ol class="list">
             <li>Open the file you downloaded.</li>
             <li>If Android says it can&rsquo;t install apps from there, press <b>Settings</b>, switch on <b>Allow from this source</b>, and go back.</li>
-            <li>Press <b>Install</b>. If Play Protect doesn&rsquo;t know the app, press <b>More details</b>, then <b>Install anyway</b>.</li>
+            <li>Press <b>Install</b>. If Play Protect doesn&rsquo;t recognise the app, press <b>More details</b>, then <b>Install anyway</b>.</li>
           </ol>
         </div>
       </div>
-      <p class="links"><a href="https://github.com/itchyparrot53/untamed-recomp/blob/main/docs/install.md">Full installing guide</a> <a href="https://github.com/itchyparrot53/untamed-recomp/releases/latest">All files and checksums</a> <a href="https://github.com/itchyparrot53/untamed-recomp/blob/main/CHANGELOG.md">What&rsquo;s changed</a></p>
+      <p class="links"><a href="https://github.com/itchyparrot53/untamed-recomp/blob/main/docs/install.md">Full install guide</a> <a href="https://github.com/itchyparrot53/untamed-recomp/releases/latest">All files and checksums</a> <a href="https://github.com/itchyparrot53/untamed-recomp/blob/main/CHANGELOG.md">What&rsquo;s changed</a></p>
     </div>
   </section>
 </main>
@@ -282,6 +285,7 @@
     <nav aria-label="More">
       <a href="https://github.com/itchyparrot53/untamed-recomp">Source on GitHub</a>
       <a href="https://github.com/itchyparrot53/untamed-recomp/blob/main/docs/guide.md">User guide</a>
+      <a href="https://discord.gg/64KWWEbAGR">Discord</a>
       <a href="https://github.com/itchyparrot53/untamed-recomp/issues/new/choose">Report a problem or idea</a>
       <a href="https://github.com/itchyparrot53/untamed-recomp/blob/main/CONTRIBUTING.md">Contributing</a>
       <a href="https://github.com/itchyparrot53/untamed-recomp/blob/main/LICENSE">Licence: MIT</a>

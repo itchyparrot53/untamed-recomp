@@ -1,4 +1,4 @@
-name: An idea
+name: I have an idea
 description: Something that would make it better
 labels: [enhancement]
 body:
@@ -6,6 +6,6 @@ body:
     id: idea
     attributes:
       label: What would you like?
-      description: What are you trying to do, and what gets in the way today?
+      description: What are you trying to do, and what gets in the way at the moment?
     validations:
       required: true

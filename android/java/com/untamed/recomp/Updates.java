@@ -98,18 +98,19 @@ final class Updates {
     }
 
     static void recommend(Activity screen, String version) {
-        Ui.ask(screen, "Version " + version + " is out", "You have " + installed(screen) + ". Download it and open the file to update. Your saves and settings stay. "
-                        + "Your device may have to build the game again, once.",
+        Ui.ask(screen, "Version " + version + " is out", "You have " + installed(screen) + ". Download it, then open the file to update. Your "
+                + "saves and settings are kept. Your device may need to build the game once more.",
                 new Ui.Answer("Download", () -> open(screen, FILE)),
                 new Ui.Answer("What's new", () -> open(screen, PAGE)),
                 new Ui.Answer("Later", null));
     }
 
-    private static void open(Activity screen, String address) {
+    /** Opens an address in the browser, or in the app that it belongs to. */
+    static void open(Activity screen, String address) {
         try {
             screen.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(address)));
         } catch (ActivityNotFoundException e) {
-            Toast.makeText(screen, "There is no browser here. Go to " + PAGE, Toast.LENGTH_LONG).show();
+            Toast.makeText(screen, "This device doesn't have a browser. Go to " + (address.equals(FILE) ? PAGE : address), Toast.LENGTH_LONG).show();
         }
     }
 }

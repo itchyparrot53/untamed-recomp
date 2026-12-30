@@ -232,10 +232,10 @@ public final class GameActivity extends ReXActivity {
         words.addView(Ui.label(this, "Loading"));
         words.addView(Ui.heading(this, "Starting the game"), Ui.wide(this, 2));
         String[] tips = {
-            "The first start prepares the graphics and can take a minute or two. The next ones are faster.",
-            "Back, or Select and Start together, opens this app's menu in the game.",
-            "Picture, speed and controls can be changed while you play, in the same menu.",
-            "Make a backup of your progress now and then: Saves, on the app's main screen."};
+            "The first start gets the graphics ready, which can take a minute or two. It's quicker after that.",
+            "Press Back, or Select and Start together, to open this app's menu while you play.",
+            "You can change the picture, speed and controls from that menu without leaving the game.",
+            "Back up your progress now and then, under Saves on the app's main screen."};
         TextView tip = Ui.text(this, tips[prefs.mayTell("firstLoading", 2) ? 0 : new java.util.Random().nextInt(tips.length)], 15, Ui.TEXT);
         tip.setMaxWidth(getResources().getDisplayMetrics().widthPixels * 43 / 100);
         words.addView(tip, new LinearLayout.LayoutParams(Ui.WRAP, Ui.WRAP));
@@ -272,7 +272,7 @@ public final class GameActivity extends ReXActivity {
             picture.animate().alpha(0).setDuration(400).withEndAction(() -> layer.removeView(picture));
             // With the controls on the screen there is a Menu button to see.
             if (!prefs.isOn(Prefs.TOUCH) && prefs.mayTell("menu", 3)) {
-                Toast.makeText(this, "For the menu: Back, or Select and Start together, or touch the screen", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "To open the menu, press Back, or Select and Start together, or touch the screen", Toast.LENGTH_LONG).show();
             }
         }
     }
@@ -379,17 +379,17 @@ public final class GameActivity extends ReXActivity {
 
     private List<GameMenu.Row> createMenu() {
         List<GameMenu.Row> rows = new ArrayList<>();
-        rows.add(GameMenu.Row.press("Resume", "Back to the game.", menu::close));
+        rows.add(GameMenu.Row.press("Resume", "Carry on playing.", menu::close));
         rows.add(createQuality());
-        rows.add(GameMenu.Row.press("Speed test", "On a track: measures this device while you ride, and says which quality suits it.",
+        rows.add(GameMenu.Row.press("Speed test", "Measures how fast this device runs the game on a track, then suggests a quality.",
                 () -> menu.push(new GameMenu.Page("Speed test", this::createTest))));
         rows.add(GameMenu.Row.press("Picture", "Speed, detail, colours and the graphics driver.",
                 () -> menu.push(new GameMenu.Page("Picture", this::createPicture))));
-        rows.add(GameMenu.Row.press("Sound and controls", "Volume, vibration and the controls on the screen.",
+        rows.add(GameMenu.Row.press("Sound and controls", "Volume, vibration and on-screen controls.",
                 () -> menu.push(new GameMenu.Page("Sound and controls", this::createControls))));
         rows.add(GameMenu.Row.press("Cheats", "Free gear and money.", () -> menu.push(new GameMenu.Page("Cheats", this::createCheats))));
         addRestart(rows);
-        rows.add(GameMenu.Row.press("Exit the game", "Back to the app's main screen.",
+        rows.add(GameMenu.Row.press("Exit the game", "Return to the app's main screen.",
                 () -> menu.push(new GameMenu.Page("Exit the game?", this::createExit))));
         return rows;
     }
@@ -405,8 +405,8 @@ public final class GameActivity extends ReXActivity {
         if (now == null) {
             names[all.length] = Quality.name(prefs);
         }
-        String about = now == null ? "Your own mix of settings. Press for a ready made one." : now.about;
-        return GameMenu.Row.values("Quality", about + (isWaiting() ? " Restart the game to see all of it." : ""), names,
+        String about = now == null ? "Your own mix of settings. Press to choose a preset." : now.about;
+        return GameMenu.Row.values("Quality", about + (isWaiting() ? " Restart the game to see the full change." : ""), names,
                 () -> Quality.current(prefs) == null ? all.length : Quality.current(prefs).ordinal(), at -> {
                     if (at < all.length) {
                         use(all[at]);
@@ -436,16 +436,16 @@ public final class GameActivity extends ReXActivity {
     private List<GameMenu.Row> createTest() {
         List<GameMenu.Row> rows = new ArrayList<>();
         Quality now = Quality.current(prefs);
-        String ride = "Ride as you always do for " + TEST_SECONDS + " seconds. Best on a track you have ridden before, with other riders.";
+        String ride = "Ride as you normally would for " + TEST_SECONDS + " seconds. A track you've ridden before, with other riders, works best.";
         if (now == null) {
-            rows.add(GameMenu.Row.press("Use Medium first", "The test starts from one of the ready made qualities, and yours is your own mix.", () -> {
+            rows.add(GameMenu.Row.press("Use Medium first", "The test needs one of the presets, and you're using your own mix.", () -> {
                 use(Quality.MEDIUM);
                 menu.back();
             }));
         } else if (isWaiting()) {
             addRestart(rows);
         } else if (!onTrack()) {
-            rows.add(GameMenu.Row.press("Back to the game", "The test needs a track. Go into any event or free ride, then open this menu again.", menu::close));
+            rows.add(GameMenu.Row.press("Back to the game", "The test needs a track. Start any event or free ride, then open this menu again.", menu::close));
         } else {
             rows.add(GameMenu.Row.press("Start", ride, () -> startTest(now)));
         }
@@ -486,7 +486,7 @@ public final class GameActivity extends ReXActivity {
             finishTest();
             return;
         }
-        testing.setText("Speed test: ride! " + (TEST_SECONDS - Math.max(0, testStep) / 2) + " s left");
+        testing.setText("Speed test: keep riding, " + (TEST_SECONDS - Math.max(0, testStep) / 2) + " s left");
         handler.postDelayed(step, 500);
     }
 
@@ -508,7 +508,7 @@ public final class GameActivity extends ReXActivity {
             slowest = Math.min(slowest, rate);
         }
         if (sum <= 0) {
-            say("The speed test saw no pictures. Try it again on a track.");
+            say("The speed test couldn't measure anything. Try again on a track.");
             return;
         }
         Quality.Speed speed = new Quality.Speed(tested, sum / rates.size(), slowest);
@@ -518,7 +518,7 @@ public final class GameActivity extends ReXActivity {
     }
 
     private static String describe(Quality.Speed speed) {
-        return String.format(Locale.ROOT, "%s ran at %.0f frames per second, %.0f at the slowest.", speed.tested.title, speed.average, speed.slowest);
+        return String.format(Locale.ROOT, "%s averaged %.0f frames per second, and %.0f at its slowest.", speed.tested.title, speed.average, speed.slowest);
     }
 
     private List<GameMenu.Row> createResult(Quality.Speed speed) {
@@ -536,14 +536,14 @@ public final class GameActivity extends ReXActivity {
 
     private GameMenu.Row createAdvice(Quality.Speed speed, Quality quality, String why) {
         String expected = quality == speed.tested ? describe(speed)
-                : String.format(Locale.ROOT, "%s About %.0f frames per second to expect.", describe(speed), speed.of(quality));
+                : String.format(Locale.ROOT, "%s Expect about %.0f with this one.", describe(speed), speed.of(quality));
         return GameMenu.Row.press(why + ": " + quality.title, expected, () -> {
             use(quality);
             menu.push(new GameMenu.Page(quality.title, () -> {
                 List<GameMenu.Row> rows = new ArrayList<>();
                 addRestart(rows);
-                rows.add(GameMenu.Row.press("Resume", isWaiting() ? "The new detail comes when the game starts again."
-                        : "It is in use. Trees and grass follow on the next track.", menu::close));
+                rows.add(GameMenu.Row.press("Resume", isWaiting() ? "The new detail needs a restart."
+                        : "It's on now. Trees and grass change on the next track.", menu::close));
                 return rows;
             }));
         });
@@ -551,33 +551,35 @@ public final class GameActivity extends ReXActivity {
 
     private List<GameMenu.Row> createPicture() {
         List<GameMenu.Row> rows = new ArrayList<>();
-        String now = " Changes at once.";
-        String later = " Counts when the game starts again.";
-        rows.add(numbers("Most frames per second", "Fewer frames keep the device cooler and the battery longer." + now,
+        String now = " Takes effect straight away.";
+        String later = " Takes effect when you restart the game.";
+        rows.add(numbers("Frame rate limit", "A lower limit keeps the device cooler and makes the battery last longer." + now,
                 Prefs.LIMITS, prefs::limit, value -> {
                     prefs.setLimit(value);
                     ask(() -> change("max_fps", String.valueOf(value)));
                 }));
-        rows.add(live(Prefs.UPSCALE, "Cleaner edges", "Enlarges the picture along its edges instead of just stretching it." + now));
-        rows.add(live(Prefs.VIVID, "Vivid colours", "A little more contrast and colour than the console had." + now));
-        rows.add(toggle(Prefs.FRAME_RATE, "Show the frame rate", "A small number at the top of the game." + now, this::showCounter));
-        rows.add(numbers("Detail", "How many times the console's pixels are drawn. 2 and 4 look much better but are slower." + later,
+        rows.add(live(Prefs.UPSCALE, "Cleaner edges", "Sharpens edges as the picture is enlarged, instead of just stretching it." + now));
+        rows.add(live(Prefs.VIVID, "Vivid colours", "A little more contrast and colour than on the console." + now));
+        rows.add(toggle(Prefs.FRAME_RATE, "Show frame rate", "A small counter at the top of the screen." + now, this::showCounter));
+        rows.add(numbers("Detail", "Draws 1, 2 or 4 times as many pixels as the console. 2 and 4 look much better but run slower." + later,
                 Prefs.DETAILS, prefs::detail, prefs::setDetail));
-        rows.add(numbers("Trees and grass", "How far away they are drawn, in percent. Fewer of them are faster. Counts from the next track.",
+        rows.add(numbers("Trees and grass", "How far into the distance they're drawn, as a percentage. Lower is faster. Takes effect on the next "
+                + "track.",
                 SettingsActivity.SCENERY, prefs::scenery, value -> {
                     prefs.setScenery(value);
                     ask(() -> change("scenery", String.valueOf(value)));
                 }));
-        rows.add(toggle(Prefs.SMOOTH_EDGES, "Smooth edges", "Softens jagged lines. Costs a little speed." + later, () -> { }));
+        rows.add(toggle(Prefs.SMOOTH_EDGES, "Smooth edges", "Softens jagged lines. Runs slightly slower." + later, () -> { }));
         List<Drivers.Driver> drivers = Drivers.installed(this);
         if (!drivers.isEmpty()) {
             List<String> ids = new ArrayList<>(Arrays.asList(Drivers.SYSTEM));
-            List<String> names = new ArrayList<>(Arrays.asList("The phone's own"));
+            List<String> names = new ArrayList<>(Arrays.asList("Built-in"));
             for (Drivers.Driver driver : drivers) {
                 ids.add(driver.id);
                 names.add(driver.name);
             }
-            rows.add(GameMenu.Row.values("Graphics driver", "Which driver draws the game. The app's settings can add others." + later,
+            rows.add(GameMenu.Row.values("Graphics driver", "The software that runs the graphics chip. You can add others under Settings in the "
+                    + "app." + later,
                     names.toArray(new String[0]), () -> Math.max(0, ids.indexOf(prefs.driver())), at -> prefs.setDriver(ids.get(at))));
         }
         addRestart(rows);
@@ -588,17 +590,18 @@ public final class GameActivity extends ReXActivity {
         List<GameMenu.Row> rows = new ArrayList<>();
         String[] steps = new String[11];
         for (int i = 0; i < steps.length; i++) {
-            steps[i] = i * 10 + " %";
+            steps[i] = i * 10 + "%";
         }
-        rows.add(GameMenu.Row.values("Game volume", "Changes at once.", steps, () -> Math.round(prefs.volume() / 10f), at -> {
+        rows.add(GameMenu.Row.values("Game volume", "Takes effect straight away.", steps, () -> Math.round(prefs.volume() / 10f), at -> {
             prefs.setVolume(at * 10);
             applyLive();
         }));
-        rows.add(live(Prefs.VIBRATION, "Vibration", "Rumble, on controllers that have it."));
-        rows.add(toggle(Prefs.TOUCH, "On-screen controls", "Buttons on the screen, for playing without a controller. They go away while you use one.",
+        rows.add(live(Prefs.VIBRATION, "Vibration", "Rumble, if your controller has it."));
+        rows.add(toggle(Prefs.TOUCH, "On-screen controls", "Buttons on the screen, so you can play without a controller. They hide while you're "
+                + "using one.",
                 () -> isPadAway = false));
         if (prefs.isOn(Prefs.TOUCH)) {
-            rows.add(GameMenu.Row.press("Arrange the controls", "Move them, make them larger or smaller, or hide them.", this::arrange));
+            rows.add(GameMenu.Row.press("Arrange controls", "Move, resize or hide them.", this::arrange));
         }
         return rows;
     }
@@ -622,7 +625,7 @@ public final class GameActivity extends ReXActivity {
     }
 
     private List<GameMenu.Row> createExit() {
-        String about = "A race you are in is lost. What the game has saved is kept.";
+        String about = "You'll lose any race in progress, but everything already saved is safe.";
         List<GameMenu.Row> rows = new ArrayList<>();
         rows.add(GameMenu.Row.press("Keep playing", about, menu::close));
         rows.add(GameMenu.Row.press("Exit", about, this::leave));
@@ -631,7 +634,8 @@ public final class GameActivity extends ReXActivity {
 
     private void addRestart(List<GameMenu.Row> rows) {
         if (isWaiting()) {
-            rows.add(GameMenu.Row.press("Restart the game", "For the changes that wait for it. A race you are in is lost. What the game has saved is kept.", () -> {
+            rows.add(GameMenu.Row.press("Restart the game", "Applies the changes that need a restart. You'll lose any race in progress, but "
+                    + "everything already saved is safe.", () -> {
                 try {
                     Prefs.restartMark(this).createNewFile();
                 } catch (IOException e) {

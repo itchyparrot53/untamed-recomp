@@ -26,8 +26,9 @@ public final class LogActivity extends Activity {
         page.setPadding(side, Ui.dp(this, 20), side, Ui.dp(this, 14));
         page.addView(Ui.heading(this, "Game logs"));
         String text = read(Prefs.lastLog(this));
-        page.addView(Ui.text(this, text == null ? "There is no log yet. It is written while the game runs."
-                : "The end of the last run. Read it before you share it: it names your disc image's file. To report a problem, a support pack is better: it has this and the rest in one zip.", 14, Ui.TEXT), Ui.wide(this, 4));
+        page.addView(Ui.text(this, text == null ? "There's no log yet. The app writes one each time you play."
+                : "This is the end of the log from the last time you played. It includes the name of your disc image, so check it before you share "
+                        + "it. To report a problem, send a support pack instead. It has this log and everything else in one zip.", 14, Ui.TEXT), Ui.wide(this, 4));
         ScrollView scroll = new ScrollView(this);
         if (text != null) {
             TextView log = Ui.text(this, text, 10, Ui.TEXT);
@@ -48,7 +49,7 @@ public final class LogActivity extends Activity {
         if (text != null) {
             addButton(buttons, "Share this log", () -> share(report == null ? text : new String(report, StandardCharsets.UTF_8) + "\n" + text));
         }
-        addButton(buttons, "Back to the main screen", this::finish);
+        addButton(buttons, "Back", this::finish);
         page.addView(buttons, Ui.wide(this, 10));
         Ui.showPage(this, page);
     }

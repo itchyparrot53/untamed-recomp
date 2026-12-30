@@ -196,7 +196,7 @@ final class GameMenu extends FrameLayout {
         arrow.setGravity(Gravity.CENTER);
         arrow.setMinWidth(Ui.dp(getContext(), 40));
         arrow.setMinHeight(Ui.dp(getContext(), 42));
-        arrow.setContentDescription(by < 0 ? "Before" : "Next");
+        arrow.setContentDescription(by < 0 ? "Previous" : "Next");
         arrow.setOnClickListener(clicked -> {
             pages.peek().at = at;
             change(by);

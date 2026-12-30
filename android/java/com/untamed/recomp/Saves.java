@@ -35,7 +35,7 @@ final class Saves {
     private static final Pattern SAVE = Pattern.compile(PROFILE + "/545107DE/00000001/[^/]+/[^/]+");
     private static final Pattern ALLOWED = Pattern.compile("(" + PROFILE + "/545107DE|545107DE|achievements)(/[^/\\\\:\\x00-\\x1F]+)+");
     private static final Pattern FILES = Pattern.compile("\nfiles (\\d{1,6})\n");
-    private static final String DAMAGED = "That backup is damaged or cut short, so it was not used.";
+    private static final String DAMAGED = "That backup is damaged or incomplete, so it wasn't used.";
     private static final long MOST_BYTES = 128L << 20;
     private static final int MOST_FILES = 4000;
 
@@ -80,7 +80,7 @@ final class Saves {
     /** Writes a backup. The stream stays open. */
     void pack(OutputStream to, String about) throws IOException {
         if (!exist()) {
-            throw new Problem("There is no save yet. The game makes one when you start playing.");
+            throw new Problem("There's no save yet. The game makes one when you start playing.");
         }
         ZipOutputStream zip = new ZipOutputStream(to);
         zip.putNextEntry(new ZipEntry(NOTE));
@@ -107,7 +107,7 @@ final class Saves {
             String note = entry == null || !entry.getName().equals(NOTE) ? "" : new String(zip.readNBytes(4096), StandardCharsets.UTF_8);
             Matcher files = FILES.matcher(note);
             if (!note.startsWith(NOTE_BEGINS) || !files.find()) {
-                throw new Problem("That file is not a save backup of this app.");
+                throw new Problem("That file isn't a save backup from this app.");
             }
             byte[] piece = new byte[1 << 16];
             long bytes = 0;
@@ -115,7 +115,7 @@ final class Saves {
             while ((entry = zip.getNextEntry()) != null) {
                 String name = entry.getName();
                 if (!isSafe(name) || !seen.add(name) || seen.size() > MOST_FILES) {
-                    throw new Problem("That backup has something in it that is not a save, so it was not used.");
+                    throw new Problem("That backup has something in it that isn't a save, so it wasn't used.");
                 }
                 File file = new File(fresh, name);
                 Files.createDirectories(file.getParentFile().toPath());
@@ -123,7 +123,7 @@ final class Saves {
                     for (int count; (count = zip.read(piece)) > 0;) {
                         bytes += count;
                         if (bytes > MOST_BYTES) {
-                            throw new Problem("That backup is far too large for a save, so it was not used.");
+                            throw new Problem("That backup is far too big to be a save, so it wasn't used.");
                         }
                         out.write(piece, 0, count);
                     }
@@ -137,7 +137,7 @@ final class Saves {
                 throw new Problem(DAMAGED);
             }
             if (!hasSave(fresh)) {
-                throw new Problem("There is no save in that backup.");
+                throw new Problem("There's no save in that backup.");
             }
             isGood = true;
         } catch (Problem e) {
@@ -155,7 +155,7 @@ final class Saves {
     /** Puts what {@link #read} unpacked in the place of the saves, which are kept for {@link #undo}. */
     void restore() throws IOException {
         if (!hasSave(fresh)) {
-            throw new Problem("The backup is not there any more. Choose it again.");
+            throw new Problem("The backup is no longer there. Choose it again.");
         }
         delete(before);
         exchange();
@@ -164,7 +164,7 @@ final class Saves {
     /** Brings back what the last restore replaced. Undoing twice is as before. */
     void undo() throws IOException {
         if (!canUndo()) {
-            throw new Problem("There are no earlier saves to bring back.");
+            throw new Problem("There are no earlier saves to go back to.");
         }
         delete(fresh);
         if (!before.renameTo(fresh)) {

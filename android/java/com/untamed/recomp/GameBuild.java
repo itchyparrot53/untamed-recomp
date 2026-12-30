@@ -158,7 +158,7 @@ final class GameBuild {
             work = new File(root, "work-" + id);
             removeOthers();
             if (root.getUsableSpace() < 1500 * MB) {
-                throw new Problem("There is not enough free storage. The build needs about 1.5 GB for a few minutes, and gives it back.");
+                throw new Problem("There isn't enough free storage. Building the game needs about 1.5 GB for a few minutes, then frees it up again.");
             }
             long at = SystemClock.elapsedRealtime();
             unpack();
@@ -167,7 +167,7 @@ final class GameBuild {
             at = note("recompiled", at);
             compile();
             at = note("compiled", at);
-            tell(99, "Putting the parts together", -1);
+            tell(99, "Putting it all together", -1);
             link();
             note("linked", at);
             delete(root);
@@ -227,7 +227,7 @@ final class GameBuild {
         if (done.exists()) {
             return;
         }
-        tell(3, "Reading the game's program from your disc", -1);
+        tell(3, "Reading the game from your disc", -1);
         delete(work);
         copy(new File(kitFolder, "port"), work);
         File assets = new File(work, "assets");
@@ -236,9 +236,9 @@ final class GameBuild {
                 FileInputStream stream = new FileInputStream(file.getFileDescriptor())) {
             Files.write(new File(assets, "default.xex").toPath(), Disc.open(stream.getChannel()).program());
         } catch (Disc.DiscException e) {
-            throw new Problem("The game's program on the disc image is not the right one. Choose the disc image again.");
+            throw new Problem("The disc image doesn't hold the right version of the game. Choose it again.");
         }
-        tell(4, "Translating the game's program", -1);
+        tell(4, "Translating the game", -1);
         Result result = start(Arrays.asList(program("librexglue.so"), "codegen", "untamed_manifest.toml", "--force"));
         if (isStopped) {
             return;
@@ -371,7 +371,7 @@ final class GameBuild {
             long left = done - before > all / 25 ? now * (all - done) / (done - before) / 1000 : -1;
             int ready = total - (todo.size() - next) - busy;
             tell(BEFORE + (int) (COMPILE * done / Math.max(1, all)), String.format(Locale.ROOT, "Part %d of %d%s",
-                    Math.min(total, ready + 1), total, room == 1 ? ", slowly: the device is hot or short of memory" : ""), left);
+                    Math.min(total, ready + 1), total, room == 1 ? ", slower for now because the device is hot or low on memory" : ""), left);
         }
     }
 

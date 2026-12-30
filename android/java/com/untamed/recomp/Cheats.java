@@ -17,18 +17,22 @@ import java.util.List;
  * (port/src/cheats.cpp). Money is filled up again and again, so it is only on or off.
  */
 enum Cheats {
-    EVERYTHING("Everything in the shop", "Own all 796 things that the shop sells: 67 vehicles, 446 parts and 283 pieces of rider gear",
-            "in Customize, where nothing has a price any more"),
-    MONEY("Money", "$9,999,999, filled up again as you spend it", "at the top right in Customize"),
-    GOLD("Gold vehicles", "10 golden and 2 platinum vehicles that the shop hides", "in Customize, on the first page, beside the normal ones"),
-    SERIES("All series", "Every series of the X-Cross Tournament and the Event Series is open", "in Single Player"),
-    SOARING("Monster truck", "The Born Free monster truck, with an eagle's head", "with a monster truck: Customize, Monster Truck, all the way left"),
-    CRAZYLIKEA("Fox gear", "22 pieces of Fox Racing rider gear", "Customize, Customize Rider, then Fox Racing. Look at the colours: they say Available, not a price"),
-    STICKERS("Graphics kits", "58 graphics kits for bikes and quads", "with a bike or quad: Customize, Vehicle Parts, Graphic Kits, THQ and Rainbow"),
-    NOHANDS("Handlebars", "18 handlebars for bikes and quads", "with a bike or quad: Customize, Vehicle Parts, Handle Bars");
+    EVERYTHING("Everything in the shop", "All 796 items in the shop: 67 vehicles, 446 parts and 283 pieces of rider gear",
+            "in Customize, where everything is now free"),
+    MONEY("Money", "$9,999,999, topped up as you spend it", "at the top right in Customize"),
+    GOLD("Gold vehicles", "10 gold and 2 platinum vehicles that the shop hides", "in Customize, on the first page, next to the normal ones"),
+    SERIES("All series", "Opens every series in the X-Cross Tournament and the Event Series", "in Single Player"),
+    SOARING("Monster truck", "The Born Free monster truck, with an eagle's head", "under Customize, Monster Truck, all the way to the left (pick a "
+            + "monster truck first)"),
+    CRAZYLIKEA("Fox gear", "22 pieces of Fox Racing rider gear", "under Customize, Customize Rider, Fox Racing. The colours say Available instead "
+            + "of a price"),
+    STICKERS("Graphics kits", "58 graphics kits for bikes and quads", "under Customize, Vehicle Parts, Graphic Kits, THQ and Rainbow (pick a bike "
+            + "or quad first)"),
+    NOHANDS("Handlebars", "18 handlebars for bikes and quads", "under Customize, Vehicle Parts, Handle Bars (pick a bike or quad first)");
 
     /** The way to the page that all of them speak of. */
-    static final String CUSTOMIZE = "Customize is under Single Player, Custom Event: pick an event, then press X on the page with your vehicle.";
+    static final String CUSTOMIZE = "To reach Customize, go to Single Player, then Custom Event, pick an event and press X on the page with your "
+            + "vehicle.";
 
     final String title;
     private final String what;
@@ -60,28 +64,28 @@ enum Cheats {
     }
 
     String about(Context context, Prefs prefs) {
-        String text = what + ". Find it " + (where.startsWith("Customize") ? "under " : "") + where + ". ";
+        String text = what + ". Look " + where + ". ";
         if (this == MONEY) {
-            return text + "Switch it off and you keep what is left.";
+            return text + "Switch it off and you keep whatever is left.";
         }
         if (isOwned(context)) {
-            return text + "Unlocked, and part of your save now.";
+            return text + "It's already unlocked and saved.";
         }
-        return text + (isChosen(prefs) ? "You get it in the menus of Single Player. Until then you can switch it off again."
-                : "This is for good: the game has no way to take it back.");
+        return text + (isChosen(prefs) ? "It unlocks when you open Single Player. You can still switch it off until then."
+                : "Once it's in your save, it can't be taken out again.");
     }
 
     /** What to say when the game has given them. */
     static String arrived(List<Cheats> cheats) {
         if (cheats.size() == 1) {
             Cheats one = cheats.get(0);
-            return one.title + ": you have it now. " + one.where.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + one.where.substring(1) + ".";
+            return "Unlocked: " + one.title + ". Look " + one.where + ".";
         }
         List<String> titles = new ArrayList<>();
         for (Cheats cheat : cheats) {
             titles.add(cheat.title);
         }
-        return "You have now: " + String.join(", ", titles) + ". Look in Custom Event, Customize Vehicle and Rider.";
+        return "Unlocked: " + String.join(", ", titles) + ". Look in Custom Event, under Customize Vehicle and Rider.";
     }
 
     /** The codes for the game to use. */

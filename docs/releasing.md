@@ -1,13 +1,13 @@
 # Making a release
 
-GitHub builds, signs and publishes everything. You change a number and push a tag.
+GitHub builds, signs and publishes everything. All you do is change a number and push a tag.
 
-## Once, when the repository is new
+## Set up a new repository
 
 Every version must be signed with the same key, or devices refuse the update. GitHub needs that key.
 
-1. On GitHub, open **Settings**, then **Environments**, and make one called `release`.
-2. In it, add a secret called `SIGNING_KEY`. This puts its value on your clipboard:
+1. On GitHub, open **Settings**, then **Environments**, and create one called `release`.
+2. In it, add a secret called `SIGNING_KEY`. This command copies its value to your clipboard:
 
    ```powershell
    [Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\tools\android\signing\untamed.keystore")) | Set-Clipboard
@@ -19,27 +19,28 @@ Every version must be signed with the same key, or devices refuse the update. Gi
    Get-Content tools\android\signing\password.txt -Raw | Set-Clipboard
    ```
 
-A private repository on GitHub's free plan has no environments. There, put both under **Settings**, **Secrets and variables**, **Actions**.
+A private repository on GitHub's free plan doesn't have environments. In that case, put both under **Settings**, **Secrets and variables**, **Actions**.
 
-Only the job that signs can read them, and it stops if the key is another one than before. **Keep your own copy of `tools/android/signing` somewhere safe.** GitHub never shows a secret again, and without the key nobody can update.
+Only the signing job can read them, and it stops if the key has changed. **Keep your own copy of `tools/android/signing` somewhere safe.** GitHub never shows a secret again, and without the key nobody can update the app.
 
 Also in **Settings**:
 
-- **Advanced Security:** turn on **Private vulnerability reporting**, which `SECURITY.md` relies on. It is only offered on public repositories.
-- **Rules:** protect `main`, so that changes need the CI checks to pass.
+- **Advanced Security:** turn on **Private vulnerability reporting**, which `SECURITY.md` relies on. It's only available on public repositories.
+- **Pages:** under **Source**, choose **GitHub Actions**. The website goes up the next time something in `site` changes, or when you start **Website** under **Actions**.
+- **Rules:** protect `main`, so changes can only go in once the CI checks pass.
 
-If you made your own copy of this project, you have your own key. Put its fingerprint in `scripts/sign.sh`.
+If you've made your own copy of this project, you'll have your own key. Put its fingerprint in `scripts/sign.sh`.
 
-## Rehearse first
+## Do a trial run first
 
 On GitHub, open **Actions**, choose **Release**, then **Run workflow**. This builds and signs the app without publishing. When it finishes, the app is at the bottom of that run's page. Install it on a real device and play.
 
-The first run takes much longer than later ones, because GitHub builds the compiler inside the app. It keeps that for later.
+The first run takes much longer than later ones, because GitHub has to build the compiler that goes inside the app. It keeps that for next time.
 
 ## Release
 
-1. In `VERSION`, change the version. It is written nowhere else. Android's own number comes from it: 1.2.3 becomes 10203.
-2. In `CHANGELOG.md`, add a section headed `## ` and the same version. It becomes the release notes.
+1. Change the version in `VERSION`. That's the only place it's written. Android's own number comes from it, so 1.2.3 becomes 10203.
+2. In `CHANGELOG.md`, rename the "Not released yet" section to the same version. It becomes the release notes.
 3. Commit, tag and push both. The tag is the version with a `v` in front:
 
    ```sh
@@ -59,6 +60,6 @@ Never move the tag of a version that has been published. Release a new one inste
 
 ## Upkeep
 
-- **The compiler** is made again when `build-toolchain.ps1` or `setup-android.ps1` changes, or when GitHub has thrown its copy away. That happens after a week without a build.
+- **The compiler** is rebuilt when `build-toolchain.ps1` or `setup-android.ps1` changes, or when GitHub has deleted its copy, which it does after a week without a build.
 - **Dependabot** suggests updates to the workflows once a month. Merge them when the checks pass.
-- **On a private repository,** builds use up a [monthly allowance](https://docs.github.com/en/billing/concepts/product-billing/github-actions), and the machines are slower. On a public one they are free.
+- **On a private repository,** builds use up a [monthly allowance](https://docs.github.com/en/billing/concepts/product-billing/github-actions), and the machines are slower. On a public one they're free.

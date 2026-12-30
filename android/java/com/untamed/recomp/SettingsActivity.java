@@ -25,6 +25,7 @@ public final class SettingsActivity extends Activity {
     private Prefs prefs;
     private LinearLayout page;
     private Button driver;
+    private TextView driverText;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -34,61 +35,66 @@ public final class SettingsActivity extends Activity {
         int side = Ui.dp(this, 32);
         page.setPadding(side, Ui.dp(this, 20), side, Ui.dp(this, 20));
         page.addView(Ui.heading(this, "Settings"));
-        page.addView(Ui.text(this, "Changes count from the next start of the game. The menu in the game (Back, or Select and Start) can change many of them while you play.", 14, Ui.TEXT), Ui.wide(this, 4));
+        page.addView(Ui.text(this, "Changes take effect the next time you start the game. You can also change many of them while you play: press "
+                + "Back, or Select and Start together, to open the menu.", 14, Ui.TEXT), Ui.wide(this, 4));
 
         addGroup("Quality");
         addQuality();
         addGroup("Graphics driver");
         driver = Ui.secondary(this, "", () -> startActivity(new Intent(this, DriverActivity.class)));
         page.addView(driver, Ui.wide(this, 6));
-        page.addView(Ui.text(this, "Draws the game. Press to choose another, such as a Turnip driver.", 13, Ui.QUIET), Ui.wide(this, 6));
+        driverText = Ui.text(this, "", 13, Ui.QUIET);
+        page.addView(driverText, Ui.wide(this, 6));
         addGroup("Picture");
-        addNumbers("Most frames per second", "Fewer frames keep the device cooler and the battery longer.",
+        addNumbers("Frame rate limit", "A lower limit keeps the device cooler and makes the battery last longer.",
                 Prefs.LIMITS, prefs::limit, prefs::setLimit);
-        addNumbers("Detail", "How many times the console's pixels are drawn. 2 and 4 look much better but are slower. "
-                + "The first start after a change takes a minute or two longer while it prepares.", Prefs.DETAILS, prefs::detail, value -> {
+        addNumbers("Detail", "Draws 1, 2 or 4 times as many pixels as the console. 2 and 4 look much better but run slower. After a change, the "
+                + "next start takes longer and the screen can stay black for a minute or two.", Prefs.DETAILS, prefs::detail, value -> {
                     prefs.setDetail(value);
                     showQuality.run();
                 });
-        addNumbers("Trees and grass", "How far away they are drawn, in percent. Fewer of them are faster and cooler.", SCENERY, prefs::scenery, value -> {
+        addNumbers("Trees and grass", "How far into the distance they're drawn, as a percentage. Lower is faster and cooler.", SCENERY, prefs::scenery, value -> {
             prefs.setScenery(value);
             showQuality.run();
         });
-        addSwitch(Prefs.UPSCALE, "Cleaner edges on the screen", "Enlarges the picture along its edges instead of just stretching it. Costs almost nothing.");
-        addSwitch(Prefs.VIVID, "Vivid colours", "A little more contrast and colour than the console had.");
-        addSwitch(Prefs.SMOOTH_EDGES, "Smooth edges", "Softens jagged lines. Costs a little speed.");
-        addSwitch(Prefs.SHARP, "The console's own edge smoothing", "Finer than the one above, but slow and hot on a phone.");
-        addSwitch(Prefs.FRAME_RATE, "Show the frame rate", "A small number at the top of the game.");
-        addSwitch(Prefs.SAVE_MEMORY, "Keep memory low",
-                "Lets go of graphics the game has not used for a while. Leave it on unless you have memory to spare.");
-        addSwitch(Prefs.FAST, "Fast graphics", "Leave it on. Turn it off only if something in the picture is wrong.");
+        addSwitch(Prefs.UPSCALE, "Cleaner edges", "Sharpens edges as the picture is enlarged, instead of just stretching it. It "
+                + "makes almost no difference to speed.");
+        addSwitch(Prefs.VIVID, "Vivid colours", "A little more contrast and colour than on the console.");
+        addSwitch(Prefs.SMOOTH_EDGES, "Smooth edges", "Softens jagged lines. Runs slightly slower.");
+        addSwitch(Prefs.SHARP, "Console edge smoothing", "Finer than Smooth edges, but it runs slow and hot on a handheld.");
+        addSwitch(Prefs.FRAME_RATE, "Show frame rate", "A small counter at the top of the screen.");
+        addSwitch(Prefs.SAVE_MEMORY, "Save memory",
+                "Clears graphics the game hasn't used for a while. Leave this on unless you have memory to spare.");
+        addSwitch(Prefs.FAST, "Fast graphics", "Leave this on. Only switch it off if something in the picture looks wrong.");
         addGroup("Sound");
         addVolume();
         addGroup("Controls");
-        addSwitch(Prefs.TOUCH, "On-screen controls", "Buttons on the screen, for playing without a controller. They go away while you use one. "
-                + "The menu in the game can move and resize them.");
-        addSwitch(Prefs.VIBRATION, "Vibration", "Rumble, on controllers that have it.");
+        addSwitch(Prefs.TOUCH, "On-screen controls", "Buttons on the screen, so you can play without a controller. They hide while you're using "
+                + "one. You can move and resize them from the menu in the game.");
+        addSwitch(Prefs.VIBRATION, "Vibration", "Rumble, if your controller has it.");
         addGroup("This app");
-        addSwitch(Prefs.MOVING, "Moving main screen", "Dust, lights and the exhaust behind the menu. It stops when the game starts, so it costs the game no speed.");
-        addSwitch(Prefs.CLICKS, "Menu clicks", "A quiet click as you move through the app. Silent when your device is.");
+        addSwitch(Prefs.MOVING, "Animated main screen", "Dust, lights and exhaust flames behind the menu. It stops when the game starts, so it won't "
+                + "slow anything down.");
+        addSwitch(Prefs.CLICKS, "Menu clicks", "A quiet click as you move around the app. It's silent when your device is muted.");
         addGroup("Updates");
-        addSwitch(Prefs.UPDATES, "Look for updates", "Once a day, the app asks GitHub for its newest version and tells you if there is a newer one. "
-                + "It sends nothing about you or your device.");
-        Button look = Ui.secondary(this, "Look now", () -> { });
+        addSwitch(Prefs.UPDATES, "Check for updates", "Once a day, the app checks GitHub for a newer version and tells you if there is one. It "
+                + "sends nothing about you or your device.");
+        Button look = Ui.secondary(this, "Check now", () -> { });
         look.setOnClickListener(view -> {
-            look.setText("Looking...");
+            look.setText("Checking…");
             look.setEnabled(false);
             Updates.look(this, prefs, isFound -> {
                 String newer = Updates.newer(this, prefs);
                 look.setEnabled(true);
-                look.setText(!isFound ? "No answer. Are you online? Press to try again" : newer == null ? "You have the newest version" : "Get version " + newer);
+                look.setText(!isFound ? "Couldn't connect. Check you're online, then press to try again" : newer == null ? "You're up to date" : "Download "
+                        + "version " + newer);
                 if (isFound && newer != null) {
                     Updates.recommend(this, newer);
                 }
             });
         });
         page.addView(look, Ui.wide(this, 8));
-        page.addView(Ui.secondary(this, "Back to the main screen", this::finish), Ui.wide(this, 20));
+        page.addView(Ui.secondary(this, "Back", this::finish), Ui.wide(this, 20));
 
         ScrollView scroll = new ScrollView(this);
         scroll.setFocusable(false);
@@ -100,13 +106,16 @@ public final class SettingsActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        String name = "The phone's own driver";
+        String name = "Built-in driver";
         for (Drivers.Driver one : Drivers.installed(this)) {
             if (one.id.equals(prefs.driver())) {
                 name = one.name;
             }
         }
         driver.setText(name);
+        driverText.setText(prefs.driver().equals(Drivers.SYSTEM) && Drivers.recommended() != null
+                ? "Another driver works better with this game on this device. Press to get it."
+                : "The software that runs the graphics chip. Press to choose another, such as a Turnip driver.");
     }
 
     private void addGroup(String name) {
@@ -127,7 +136,7 @@ public final class SettingsActivity extends Activity {
             }
             Quality.Speed speed = prefs.speed();
             about.setText((now == null ? "Your own mix of the settings below." : now.about) + "\n" + (speed == null
-                    ? "To find the best one for this device: on a track, open the menu in the game and choose Speed test."
+                    ? "To find the best one for this device, open the menu while you're on a track and choose Speed test."
                     : "The speed test suggests " + speed.forSpeed().title + " for speed and " + speed.forLooks().title + " for looks."));
         };
         for (int i = 0; i < all.length; i++) {

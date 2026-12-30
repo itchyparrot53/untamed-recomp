@@ -89,7 +89,7 @@ final class SupportPack {
             part.write();
         } catch (IOException | RuntimeException e) {
             Log.w("untamed", "support pack: " + name, e);
-            write("\nThis part could not be written: " + e + "\n");
+            write("\nThis part couldn't be written: " + e + "\n");
         }
         zip.closeEntry();
     }
@@ -127,16 +127,17 @@ final class SupportPack {
             line(text, "Screen", mode.getPhysicalWidth() + "x" + mode.getPhysicalHeight() + ", " + Math.round(mode.getRefreshRate()) + " Hz");
         }
         BatteryManager battery = context.getSystemService(BatteryManager.class);
-        line(text, "Battery", battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) + " %, "
+        line(text, "Battery", battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) + "%, "
                 + (battery.isCharging() ? "charging" : "not charging") + ", heat level "
                 + context.getSystemService(PowerManager.class).getCurrentThermalStatus() + " of 6");
         line(text, "Game built", GameBuild.library(context) == null ? "no" : "yes");
         line(text, "Build kit", GameBuild.kitId(context));
         line(text, "Disc image", disc());
         String driver = prefs.driver();
-        line(text, "Graphics driver", driver.isEmpty() ? "the phone's own" : driver);
+        line(text, "Graphics driver", driver.isEmpty() ? "built-in" : driver);
         Played played = Prefs.played(context);
-        line(text, "Played", played.isKnown() ? played.length() + ", the last run " + (played.isEnded() ? "ended as it should" : "stopped by itself") : "never");
+        line(text, "Played", played.isKnown() ? played.length() + ", the last run " + (played.isEnded() ? "ended normally" : "closed "
+                + "unexpectedly") : "never");
         Quality.Speed speed = prefs.speed();
         line(text, "Last speed test", speed == null ? "none" : speed.toString());
         return text.toString();
@@ -172,7 +173,8 @@ final class SupportPack {
     }
 
     private String exits() {
-        StringBuilder text = new StringBuilder("The newest first. Reason 2 with status 9: the app or Android ended it, as Exit in the menu does. 10 or 11: the player closed it. 5: a crash in the game. 4: a crash in the app. 6: no answer. 3: too little memory.\n\n");
+        StringBuilder text = new StringBuilder("Newest first. Reason 2 with status 9: the app or Android closed it, as Exit in the menu does. 10 "
+                + "or 11: the player closed it. 5: the game crashed. 4: the app crashed. 6: it stopped responding. 3: not enough memory.\n\n");
         for (ApplicationExitInfo exit : context.getSystemService(ActivityManager.class).getHistoricalProcessExitReasons(null, 0, EXITS)) {
             text.append(time(exit.getTimestamp())).append(' ').append(exit.getProcessName()).append(": reason ").append(exit.getReason())
                     .append(", status ").append(exit.getStatus()).append(", used ").append(exit.getRss() >> 10).append(" MB");
