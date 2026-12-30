@@ -92,13 +92,21 @@
       </div>
       <div class="tour">
         <div class="tabs" role="tablist" aria-label="Screens of the app">
-          <button role="tab" id="tab-setup" aria-controls="shot-setup" aria-selected="true" type="button">Setup</button>
+          <button role="tab" id="tab-game" aria-controls="shot-game" aria-selected="true" type="button">In the game</button>
+          <button role="tab" id="tab-setup" aria-controls="shot-setup" aria-selected="false" tabindex="-1" type="button">Setup</button>
           <button role="tab" id="tab-main" aria-controls="shot-main" aria-selected="false" tabindex="-1" type="button">Main screen</button>
           <button role="tab" id="tab-settings" aria-controls="shot-settings" aria-selected="false" tabindex="-1" type="button">Settings</button>
-          <button role="tab" id="tab-menu" aria-controls="shot-menu" aria-selected="false" tabindex="-1" type="button">In the game</button>
+          <button role="tab" id="tab-menu" aria-controls="shot-menu" aria-selected="false" tabindex="-1" type="button">In-game menu</button>
           <button role="tab" id="tab-speed" aria-controls="shot-speed" aria-selected="false" tabindex="-1" type="button">Speed test</button>
         </div>
-        <figure role="tabpanel" id="shot-setup" aria-labelledby="tab-setup">
+        <figure role="tabpanel" id="shot-game" aria-labelledby="tab-game">
+          <picture>
+            <source srcset="assets/shots/race-still.webp" media="(prefers-reduced-motion: reduce)">
+            <img src="assets/shots/race.webp" width="800" height="512" loading="lazy" alt="A race on an AYN Thor: Play is pressed, the riders leave the line, go over the jumps, and the player takes the lead.">
+          </picture>
+          <figcaption>A race on an AYN Thor, on Medium quality.</figcaption>
+        </figure>
+        <figure role="tabpanel" id="shot-setup" aria-labelledby="tab-setup" hidden>
           <img src="assets/shots/setup.webp" width="1600" height="900" loading="lazy" alt="Step 1 of 4: Find your disc image, with a large red button that says Find it for me.">
           <figcaption>Setup has four steps. The app finds your disc image, checks it, and tells you what&rsquo;s wrong if it can&rsquo;t use it.</figcaption>
         </figure>
