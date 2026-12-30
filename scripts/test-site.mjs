@@ -20,7 +20,7 @@ for (const constant of [/XEX_SHA256 = ["']([0-9a-f]{64})/, /TITLE_ID = (\w+)/, /
 // The pages. Their rules for the browser forbid styles and scripts inside them, so one that slips in would just not work.
 const all = pattern => text => [...text.matchAll(pattern)].map(m => m[1]);
 const page = readFileSync(new URL('site/index.html', root), 'utf8'), ids = all(/\bid="([^"]+)"/g)(page);
-const files = new Set(all(/\b(?:src|srcset|href)="([^":#]+)"/g)(page).filter(f => f !== './'));
+const files = new Set(all(/\b(?:src|srcset|poster|href)="([^":#]+)"/g)(page).filter(f => f !== './'));
 for (const f of all(/url\("([^"]+)"\)/g)(readFileSync(new URL('site/style.css', root), 'utf8'))) files.add(f);
 const missing = [...files].filter(f => !existsSync(new URL(`site/${f}`, root)));
 const lost = [...all(/href="#([^"]+)"/g)(page), ...all(/(?:aria-controls|aria-labelledby|popovertarget)="([^"]+)"/g)(page)].filter(id => !ids.includes(id));

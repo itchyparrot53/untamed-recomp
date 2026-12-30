@@ -80,6 +80,20 @@ for (const [at, tab] of tabs.entries()) {
   };
 }
 
+// ---------------------------------------------------------------- the race
+
+// It plays while it is on the screen, unless you paused it. For those who ask for less movement it waits to be started.
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const race = $('race');
+  let on = true;
+  new IntersectionObserver(([{ isIntersecting: seen }]) => {
+    if (seen && on) race.play().catch(() => {});
+    if (seen || !race.currentTime) return;
+    on = !race.paused;
+    race.pause();
+  }, { threshold: 0.4 }).observe(race);
+}
+
 // ---------------------------------------------------------------- before and after
 
 $('compareAt').oninput = e => $('compare').style.setProperty('--at', `${e.target.value}%`);

@@ -27,8 +27,9 @@ minutes, and then you play. It isn't an emulator.
   <p><sub>The app, from the first start to Play.</sub></p>
 </div>
 
+https://github.com/user-attachments/assets/cdb4afe9-5765-499e-9845-46ddedfff5e2
+
 <div align="center">
-  <img src="docs/images/race.webp" width="100%" alt="A race on an AYN Thor: Play is pressed, the riders leave the line, go over the jumps, and the player takes the lead." />
   <p><sub>A race on an AYN Thor, on Medium quality.</sub></p>
 </div>
 

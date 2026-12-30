@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- The disc check reads a file of yours, so this page isn't allowed to connect to anything. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Untamed Recompiled: MX vs. ATV Untamed on Android</title>
 <meta name="description" content="Play MX vs. ATV Untamed on your Android handheld, built on the device from your own Xbox 360 disc. Free and open source. Not an emulator.">
 <meta name="theme-color" content="#0e0d0d">
@@ -100,10 +100,7 @@
           <button role="tab" id="tab-speed" aria-controls="shot-speed" aria-selected="false" tabindex="-1" type="button">Speed test</button>
         </div>
         <figure role="tabpanel" id="shot-game" aria-labelledby="tab-game">
-          <picture>
-            <source srcset="assets/shots/race-still.webp" media="(prefers-reduced-motion: reduce)">
-            <img src="assets/shots/race.webp" width="800" height="512" loading="lazy" alt="A race on an AYN Thor: Play is pressed, the riders leave the line, go over the jumps, and the player takes the lead.">
-          </picture>
+          <video id="race" src="assets/race.mp4" poster="assets/shots/race.webp" width="1920" height="1228" controls muted loop playsinline preload="none" aria-label="A race on an AYN Thor: Play is pressed, the riders leave the line, go over the jumps, and the player takes the lead."></video>
           <figcaption>A race on an AYN Thor, on Medium quality.</figcaption>
         </figure>
         <figure role="tabpanel" id="shot-setup" aria-labelledby="tab-setup" hidden>

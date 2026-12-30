@@ -23,6 +23,8 @@ def problems(folder):
         if hashlib.sha256(data).hexdigest() == FONTS.get(f): continue
         if kind in GAME or data[:4] in (b'XEX1', b'XEX2'): bad.append(f'{f}: may not be here'); continue
         if f.startswith(('docs/', 'site/assets/')) and kind in PICTURES and data.startswith(PICTURES[kind]) and len(data) < 5_000_000: continue
+        # The race on the website, recorded by us.
+        if f == 'site/assets/race.mp4' and data[4:8] == b'ftyp' and len(data) < 20_000_000: continue
         if f in LAUNCHER and data[:4] == b'RIFF' and data[8:12] in (b'WEBP', b'WAVE') and len(data) < 400_000: continue
         if len(data) > 600_000 or b'\0' in data[:4096]: bad.append(f'{f}: large or not text')
         text = data.decode('utf-8', 'ignore')
