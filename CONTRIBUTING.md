@@ -8,6 +8,8 @@ Thank you. Most of what we need isn't code.
 - **Play what nobody has yet:** a whole race, a career, an hour without a break, split screen.
 - **Tell us where you got stuck.** That's where the app isn't clear enough.
 
+The [roadmap](ROADMAP.md) has what we're working on, and [what to send us](ROADMAP.md#how-you-can-help) from your device.
+
 [Open an issue](../../issues/new/choose) for any of these. Issues are public, so read the game log before you share it, because it includes the name of your disc image.
 
 ## With code
