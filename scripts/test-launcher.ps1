@@ -18,7 +18,9 @@ if ($LASTEXITCODE) { exit 1 }
 # The save backup and the time of play, on copies of a real save where there is one here.
 $user = "$root\port\run-ch-a\user"
 if (-not (Test-Path $user)) { 'no save here, so the backup was not tested'; exit 0 }
-& "$bin\javac.exe" -encoding UTF-8 --release 17 -d "$out\classes" "$root\android\java\com\untamed\recomp\Saves.java" "$root\android\java\com\untamed\recomp\Played.java" "$root\android\tests\SavesTest.java"
+& "$bin\javac.exe" -encoding UTF-8 --release 17 -d "$out\classes" "$root\android\java\com\untamed\recomp\Saves.java" "$root\android\java\com\untamed\recomp\SaveList.java" "$root\android\java\com\untamed\recomp\Played.java" "$root\android\tests\SavesTest.java" "$root\android\tests\SaveListTest.java"
 if ($LASTEXITCODE) { exit 1 }
 & "$bin\java.exe" -cp "$out\classes" com.untamed.recomp.SavesTest $user "$out\scratch"
+if ($LASTEXITCODE) { exit 1 }
+& "$bin\java.exe" -cp "$out\classes" com.untamed.recomp.SaveListTest "$out\scratch"
 exit $LASTEXITCODE

@@ -20,6 +20,13 @@ public final class ScreensActivity extends Activity {
             finish();
             return;
         }
+        if (getIntent().getBooleanExtra("starts", false)) {
+            // What the game would be started with, as seen by a page and by the app as a whole, for scripts/wide-look.py.
+            for (android.content.Context one : new android.content.Context[] {this, getApplicationContext()}) {
+                Prefs prefs = new Prefs(one);
+                android.util.Log.i("starts", "UNTAMED_SHAPE=" + prefs.shape() + " " + String.join(" ", prefs.arguments()));
+            }
+        }
         if (getIntent().getBooleanExtra("log", false)) {
             // A log to look at, as only the app may write in its own folder.
             java.io.File file = new java.io.File(getExternalFilesDir(null), "untamed/logs/look.log");

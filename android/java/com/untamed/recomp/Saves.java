@@ -28,7 +28,7 @@ import java.util.zip.ZipOutputStream;
  */
 final class Saves {
     /** First in every backup, with what made it. */
-    private static final String NOTE = "untamed-backup.txt";
+    static final String NOTE = "untamed-backup.txt";
     private static final String NOTE_BEGINS = "Untamed Recompiled save backup 1";
     /** Not the one of all zeros, where downloaded content lies. */
     private static final String PROFILE = "(?!0{16})[0-9A-F]{16}";
@@ -53,9 +53,19 @@ final class Saves {
     private final File before;
 
     Saves(File user) {
+        this(user, new File(user.getParentFile(), "user-before"));
+    }
+
+    /** With a place of its own for what a restore replaces, since each save in the list (SaveList) has its own. */
+    Saves(File user, File before) {
         this.user = user;
+        this.before = before;
         fresh = new File(user.getParentFile(), "user-new");
-        before = new File(user.getParentFile(), "user-before");
+    }
+
+    /** The backup that {@link #read} unpacked. */
+    File fresh() {
+        return fresh;
     }
 
     boolean exist() {
@@ -100,13 +110,23 @@ final class Saves {
 
     /** Unpacks a backup beside the saves and checks it. Nothing of the player's is changed yet. Returns when its save was written. */
     long read(InputStream from) throws IOException {
-        delete(fresh);
+        unpack(from, NOTE_BEGINS, Saves::isSafe, fresh);
+        if (!hasSave(fresh)) {
+            delete(fresh);
+            throw new Problem("There's no save in that backup.");
+        }
+        return new Saves(fresh).lastSaved();
+    }
+
+    /** Unpacks a zip of this app's into an empty folder, or leaves nothing there. It has to begin with a note that says how many files follow. */
+    static void unpack(InputStream from, String begins, java.util.function.Predicate<String> isAllowed, File to) throws IOException {
+        delete(to);
         boolean isGood = false;
         try (ZipInputStream zip = new ZipInputStream(new BufferedInputStream(from))) {
             ZipEntry entry = zip.getNextEntry();
             String note = entry == null || !entry.getName().equals(NOTE) ? "" : new String(zip.readNBytes(4096), StandardCharsets.UTF_8);
             Matcher files = FILES.matcher(note);
-            if (!note.startsWith(NOTE_BEGINS) || !files.find()) {
+            if (!note.startsWith(begins) || !files.find()) {
                 throw new Problem("That file isn't a save backup from this app.");
             }
             byte[] piece = new byte[1 << 16];
@@ -114,10 +134,10 @@ final class Saves {
             Set<String> seen = new HashSet<>();
             while ((entry = zip.getNextEntry()) != null) {
                 String name = entry.getName();
-                if (!isSafe(name) || !seen.add(name) || seen.size() > MOST_FILES) {
+                if (!isAllowed.test(name) || !seen.add(name) || seen.size() > MOST_FILES) {
                     throw new Problem("That backup has something in it that isn't a save, so it wasn't used.");
                 }
-                File file = new File(fresh, name);
+                File file = new File(to, name);
                 Files.createDirectories(file.getParentFile().toPath());
                 try (FileOutputStream out = new FileOutputStream(file)) {
                     for (int count; (count = zip.read(piece)) > 0;) {
@@ -136,9 +156,6 @@ final class Saves {
             if (seen.size() != Integer.parseInt(files.group(1))) {
                 throw new Problem(DAMAGED);
             }
-            if (!hasSave(fresh)) {
-                throw new Problem("There's no save in that backup.");
-            }
             isGood = true;
         } catch (Problem e) {
             throw e;
@@ -146,10 +163,9 @@ final class Saves {
             throw new Problem(DAMAGED);
         } finally {
             if (!isGood) {
-                delete(fresh);
+                delete(to);
             }
         }
-        return new Saves(fresh).lastSaved();
     }
 
     /** Puts what {@link #read} unpacked in the place of the saves, which are kept for {@link #undo}. */
@@ -205,7 +221,7 @@ final class Saves {
     }
 
     /** Profiles and achievements, and not the cache. */
-    private static List<File> saveFolders(File folder) {
+    static List<File> saveFolders(File folder) {
         List<File> list = new ArrayList<>();
         File[] all = folder.listFiles();
         if (all != null) {
@@ -218,7 +234,7 @@ final class Saves {
         return list;
     }
 
-    private static boolean isSafe(String name) {
+    static boolean isSafe(String name) {
         if (!ALLOWED.matcher(name).matches()) {
             return false;
         }
@@ -230,7 +246,7 @@ final class Saves {
         return true;
     }
 
-    private static boolean hasSave(File folder) {
+    static boolean hasSave(File folder) {
         for (String name : files(folder)) {
             if (SAVE.matcher(name).matches()) {
                 return true;
@@ -239,7 +255,7 @@ final class Saves {
         return false;
     }
 
-    private List<String> packed() {
+    List<String> packed() {
         List<String> list = files(user);
         list.removeIf(name -> !ALLOWED.matcher(name).matches());
         return list;
@@ -269,7 +285,7 @@ final class Saves {
         }
     }
 
-    private static void delete(File file) {
+    static void delete(File file) {
         File[] all = file.listFiles();
         if (all != null) {
             for (File inside : all) {
@@ -281,6 +297,10 @@ final class Saves {
 
     /** Whether a written backup can be read back whole, with as many files as were packed. */
     void check(InputStream from) throws IOException {
+        check(from, 1 + packed().size());
+    }
+
+    static void check(InputStream from, int expected) throws IOException {
         int count = 0;
         try (ZipInputStream zip = new ZipInputStream(new BufferedInputStream(from))) {
             while (zip.getNextEntry() != null) {
@@ -288,7 +308,6 @@ final class Saves {
                 count++;
             }
         }
-        int expected = 1 + packed().size();
         if (count != expected) {
             throw new IOException(count + " files instead of " + expected);
         }

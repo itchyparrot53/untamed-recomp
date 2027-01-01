@@ -14,7 +14,7 @@ body:
     attributes:
       label: Which device do you have?
       description: The app shows this at the bottom left of its main screen, along with the version
-      placeholder: AYN Thor, Android 13, 16 GB, version 1.2.1
+      placeholder: AYN Thor, Android 13, 16 GB, version 1.3.0
     validations:
       required: true
   - type: input

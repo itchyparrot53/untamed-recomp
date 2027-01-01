@@ -37,6 +37,7 @@ On an AYN Thor, with the recommended graphics driver:
 
 ## 4. More to do in the game
 
+- **Finish Widescreen.** On a long screen, the first pages are stretched, and the strip at the bottom of the menus ends just before the edges.
 - **Use the Thor's second screen.** The menu, the frame rate and the temperature could go there, so they don't cover the game. We haven't started on this.
 - **Tilt to steer,** for playing without a controller.
 - **Split screen with two controllers.** At the moment, every controller counts as player one.
@@ -46,7 +47,8 @@ On an AYN Thor, with the recommended graphics driver:
 
 Nobody has played these on a device yet, as far as we know. If you do, [tell us how it went](../../issues/new/choose).
 
-- A whole race to the finish, and a whole career
+- **Widescreen on a real phone** with a screen longer than 16:9. We'd love a screenshot
+- A whole career
 - An hour without a break
 - System link
 - Restoring a backup

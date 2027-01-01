@@ -57,6 +57,7 @@ public final class SettingsActivity extends Activity {
             prefs.setScenery(value);
             showQuality.run();
         });
+        addSwitch(Prefs.WIDE, "Widescreen", prefs.wideHint());
         addSwitch(Prefs.UPSCALE, "Cleaner edges", "Sharpens edges as the picture is enlarged, instead of just stretching it. It "
                 + "makes almost no difference to speed.");
         addSwitch(Prefs.VIVID, "Vivid colours", "A little more contrast and colour than on the console.");

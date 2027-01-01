@@ -81,6 +81,8 @@ public final class GameActivity extends ReXActivity {
                 Os.setenv("UNTAMED_TEST_PAD", pad.getPath(), true);
                 Os.setenv("UNTAMED_TRACE_UI", "1", true);
             }
+            // Read by port/src/wide_view.cpp.
+            Os.setenv("UNTAMED_SHAPE", prefs.shape(), true);
             // Read by port/src/cheats.cpp.
             Os.setenv("UNTAMED_CHEATS", Cheats.chosen(prefs), true);
             Os.setenv("UNTAMED_CHEATS_REPORT", Cheats.report(this).getPath(), true);
@@ -569,6 +571,7 @@ public final class GameActivity extends ReXActivity {
                     prefs.setScenery(value);
                     ask(() -> change("scenery", String.valueOf(value)));
                 }));
+        rows.add(toggle(Prefs.WIDE, "Widescreen", prefs.wideHint() + later, () -> { }));
         rows.add(toggle(Prefs.SMOOTH_EDGES, "Smooth edges", "Softens jagged lines. Runs slightly slower." + later, () -> { }));
         List<Drivers.Driver> drivers = Drivers.installed(this);
         if (!drivers.isEmpty()) {

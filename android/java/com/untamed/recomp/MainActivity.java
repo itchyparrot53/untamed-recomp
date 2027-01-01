@@ -7,6 +7,7 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -14,6 +15,7 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import java.io.IOException;
 import java.time.ZoneId;
 import java.util.Locale;
 
@@ -33,6 +35,8 @@ public final class MainActivity extends Activity {
     private Button disc;
     private Button cheats;
     private Button saves;
+    private SaveList.Save save;
+    private boolean severalSaves;
     private Button update;
     private boolean isDiscLost;
     private boolean isBuilt;
@@ -230,6 +234,7 @@ public final class MainActivity extends Activity {
         isDiscLost = ready && !prefs.canOpenDisc();
         isBuilt = GameBuild.library(this) != null;
         String name = prefs.discName();
+        findSave();
         if (!hasGraphics()) {
             play.setText("NOT SUPPORTED");
             play.setEnabled(false);
@@ -263,25 +268,40 @@ public final class MainActivity extends Activity {
         moveBackdrop();
     }
 
+    /** Which of the saves is being played, for when there are several. */
+    private void findSave() {
+        save = null;
+        severalSaves = false;
+        try {
+            SaveList list = Prefs.saveList(this);
+            save = list.playing();
+            severalSaves = list.list().size() > 1;
+        } catch (IOException e) {
+            Log.w("untamed", "the list of saves is not in order", e);
+        }
+    }
+
     private String tellPlayed(String name) {
+        String from = (severalSaves ? "Save: " + save.name + ". " : "") + "Playing from " + name + ".";
         Played played = Prefs.played(this);
         if (!played.isKnown() || Prefs.isGameRunning(this)) {
-            return "Ready. Playing from " + name + ".";
+            return "Ready. " + from;
         }
         return "Last played " + played.when(System.currentTimeMillis(), ZoneId.systemDefault()) + ", " + played.length() + " in total.\n"
-                + (played.isEnded() ? "Playing from " + name + "." : "The game closed unexpectedly last time. See Game logs.");
+                + (played.isEnded() ? from : "The game closed unexpectedly last time. See Game logs.");
     }
 
     private String tellSaves() {
         long now = System.currentTimeMillis();
         long saved = Prefs.saves(this).lastSaved();
         if (saved == 0) {
-            return "The game saves automatically. There's no save yet. Press to restore one from a backup.";
+            return severalSaves ? "You're playing " + save.name + ", which has no save yet. Press to choose another one."
+                    : "The game saves automatically. There's no save yet. Press to restore one from a backup.";
         }
-        long backup = prefs.lastBackup();
-        return "Last saved " + Played.day(saved, now, ZoneId.systemDefault()) + ". " + (backup == 0 ? "There's no backup yet, and uninstalling the "
+        long backup = prefs.lastBackup(save == null ? SaveList.FIRST : save.id);
+        return (severalSaves ? "You're playing " + save.name + ". " : "") + "Last saved " + Played.day(saved, now, ZoneId.systemDefault()) + ". " + (backup == 0 ? "There's no backup yet, and uninstalling the "
                 + "app would delete your progress. Press to make one."
-                : "Last backup " + Played.day(backup, now, ZoneId.systemDefault()) + (backup < saved ? ", so your save is newer." : ".") + " Press to back up or restore.");
+                : "Last backup " + Played.day(backup, now, ZoneId.systemDefault()) + (backup < saved ? ", so your save is newer." : ".") + " Press for copies, new saves and backups.");
     }
 
     private boolean hasGraphics() {
@@ -305,6 +325,17 @@ public final class MainActivity extends Activity {
     }
 
     private void startGame() {
+        if (!Prefs.isGameRunning(this)) {
+            try {
+                // The game must not find half of one save and half of another.
+                Prefs.saveList(this).recover();
+            } catch (IOException e) {
+                Log.w("untamed", "the saves could not be put in order", e);
+                Ui.ask(this, "The game wasn't started", "Choosing another save was interrupted, and the app couldn't finish it. Both saves are still there. Check that "
+                        + "there's enough free storage, restart your device and try again.", new Ui.Answer("Close", null));
+                return;
+            }
+        }
         // A look at the lights and the flame on the way.
         backdrop.rev();
         play.postDelayed(() -> startActivity(new Intent(this, GameActivity.class)), 380);

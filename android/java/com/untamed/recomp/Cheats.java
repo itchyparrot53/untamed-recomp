@@ -45,11 +45,16 @@ enum Cheats {
     }
 
     boolean isChosen(Prefs prefs) {
-        return prefs.isOn("cheat " + name());
+        return prefs.isOn(key(prefs.playingSave()));
+    }
+
+    /** Each save has switches of its own. The first has the names from before there were several. */
+    private String key(String save) {
+        return "cheat " + name() + (save.equals(SaveList.FIRST) ? "" : " " + save);
     }
 
     void choose(Prefs prefs, boolean on) {
-        prefs.setOn("cheat " + name(), on);
+        prefs.setOn(key(prefs.playingSave()), on);
     }
 
     /** True once the items are in the player's save. Money never is. */
@@ -108,18 +113,39 @@ enum Cheats {
         report(context).delete();
     }
 
+    /** For a save that is new or gone: nothing is switched on. */
+    static void forget(Context context, String save) {
+        Prefs prefs = new Prefs(context);
+        for (Cheats cheat : values()) {
+            prefs.setOn(cheat.key(save), false);
+        }
+    }
+
+    /** A copy of a save has the switches of the first one. */
+    static void copy(Context context, String from, String to) {
+        Prefs prefs = new Prefs(context);
+        for (Cheats cheat : values()) {
+            prefs.setOn(cheat.key(to), prefs.isOn(cheat.key(from)));
+        }
+    }
+
+    private static File copies(Context context, Prefs prefs) {
+        String save = prefs.playingSave();
+        return new File(folder(context), save.equals(SaveList.FIRST) ? "before-cheats" : "before-cheats-" + save);
+    }
+
     private static File folder(Context context) {
         return new File(context.getExternalFilesDir(null), "untamed");
     }
 
-    /** Copies the save before the game puts something in it that cannot be taken out: before-cheats/SAVEGAME. */
+    /** Copies the save before the game puts something in it that cannot be taken out: before-cheats/PROFILE/SAVEGAME. */
     static void keepSave(Context context, Prefs prefs) {
         boolean isNew = false;
         for (Cheats cheat : values()) {
             isNew |= cheat != MONEY && cheat.isChosen(prefs) && !cheat.isOwned(context);
         }
         // Money is given at every start. Only the save from before the first time is worth keeping.
-        isNew |= MONEY.isChosen(prefs) && !new File(folder(context), "before-cheats").exists();
+        isNew |= MONEY.isChosen(prefs) && !copies(context, prefs).exists();
         File[] players = new File(folder(context), "user").listFiles();
         if (!isNew || players == null) {
             return;
@@ -127,7 +153,7 @@ enum Cheats {
         for (File player : players) {
             File save = new File(player, "545107DE/00000001/MX08SaveGame/SAVEGAME");
             if (save.isFile()) {
-                File copy = new File(folder(context), "before-cheats/" + player.getName() + "/SAVEGAME");
+                File copy = new File(copies(context, prefs), player.getName() + "/SAVEGAME");
                 try {
                     Files.createDirectories(copy.getParentFile().toPath());
                     Files.copy(save.toPath(), copy.toPath(), StandardCopyOption.REPLACE_EXISTING);

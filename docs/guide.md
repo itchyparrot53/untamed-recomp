@@ -40,6 +40,7 @@ Changes you make on the main screen take effect the next time you start the game
 | Frame rate limit | 30, 40, 60 or 120. A lower limit keeps the device cooler and makes the battery last longer. |
 | Detail | Draws 1, 2 or 4 times as many pixels as the console. 2 and 4 look much better but run slower. After a change, the next start takes a minute or two longer. |
 | Trees and grass | How far into the distance they're drawn, as a percentage. Lower is faster. Takes effect on the next track. |
+| Widescreen | For screens longer than 16:9. [More about it](#widescreen) |
 | Cleaner edges | Sharpens edges as the picture is enlarged, instead of just stretching it. It makes almost no difference to speed. |
 | Vivid colours | A little more contrast and colour than on the console. |
 | Smooth edges | Softens jagged lines. Runs slightly slower. |
@@ -64,6 +65,16 @@ Changes you make on the main screen take effect the next time you start the game
 | Best | 4 | 100 | 18 |
 
 Those are with the recommended graphics driver.
+
+### Widescreen
+
+The game was made for 16:9 televisions. If your device has a longer screen, as most phones do, **Widescreen** fills it and shows more of the track at the sides. Nothing in a race is stretched, and you see as much above and below as before.
+
+The app finds out the shape of your screen by itself, and the setting is on from the start. On a 16:9 screen, such as the AYN Thor's, it changes nothing. If you'd rather have the original picture with bars at the sides, switch it off. It takes effect the next time you start the game.
+
+The pages at the very start are stretched. In the menus, the strip at the bottom ends just before the edges of the screen.
+
+**This is new.** We've tried it on a PC and on a Thor that was told it had a longer screen, but not on a real phone. If something looks wrong on yours, [tell us](https://discord.gg/64KWWEbAGR), with a screenshot if you can.
 
 ### Speed test
 
@@ -100,6 +111,8 @@ For rider gear, the page with the brands says **Available** for everything. Open
 
 **Everything except money is permanent**, because the game has no way to take it back. New players get their cheats after the game has saved for the first time.
 
+**Want to keep your save as it is?** [Make a copy of it](#several-saves) first and use the cheats there. Each save has its own switches.
+
 The app copies your save to `untamed/before-cheats` in its own folder before it changes anything.
 
 ## Updates
@@ -126,10 +139,20 @@ The game saves automatically to the app's own folder: `Android/data/com.untamed.
 
 Updating the app keeps your saves. **Uninstalling it deletes them.**
 
+### Several saves
+
+You can keep as many saves side by side as you like. Press **Saves** on the main screen to see them. If the game is running, exit it first.
+
+- **Make a copy** of the one you're playing, to try cheats or anything else without risking it.
+- **Start a new save** from the beginning. Your other ones stay in the list.
+- **Choose a save** in the list to play, rename, back up or delete it. You can't delete the one you're playing.
+
+The game always saves to the one you're playing. Each save has its own cheats.
+
 ### Back up and restore
 
 Press **Saves** on the main screen. If the game is running, exit it first.
 
-- **Back up now** saves your progress to one small file, wherever you choose. The app reads it back to check it.
-- **Restore a backup** checks the file, then replaces the saves on this device with it. It works on other devices too.
-- **Undo the last restore** puts back the saves you had before it, in case you change your mind.
+- **Back up now** saves your progress to one small file, wherever you choose. The app reads it back to check it. With several saves, you can back up one of them or all in one file.
+- **Restore a backup** checks the file first. Then you can add it to your list as a save of its own, or let it replace the one you're playing. A backup of all your saves is always added to the list. It works on other devices too.
+- **Undo the last restore** puts back the save that was replaced, in case you change your mind.

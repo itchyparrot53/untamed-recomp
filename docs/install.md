@@ -41,6 +41,7 @@ Install the new version over the old one. Your saves and settings stay. Sometime
 | It stays on **Loading** or a black screen after you change **Detail** | Wait. The game is getting its graphics ready, which takes a minute or two and only happens once. |
 | Trees, rocks or barriers are missing at first | That's normal the first time on a track. They fill in over about half a minute. |
 | It's slow or too hot | Run the [speed test](guide.md#speed-test), or choose **Low** under **Quality**. |
+| Something looks wrong at the sides of a long screen | Switch off **Widescreen** in **Settings**, then tell us about it. |
 | Wrong colours or missing things | In **Settings**, switch off **Fast graphics**. If that doesn't help, try another **Graphics driver** on the same page. |
 
 Still stuck? Press **Game logs** on the main screen, then **Support pack**, and choose **Save to Downloads**. Then [open an issue](https://github.com/itchyparrot53/untamed-recomp/issues/new/choose) and add the zip. Issues are public, and the zip includes the name and location of your disc image. [What's in it](guide.md#support-pack)

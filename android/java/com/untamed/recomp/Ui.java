@@ -120,6 +120,28 @@ final class Ui {
 
     /** Asks over the darkened screen, on a dark plate. The first answer is the one to expect. Back is the last one, which should do nothing. */
     static Dialog ask(Activity activity, String title, String sentence, Answer... answers) {
+        return ask(activity, title, sentence, null, answers);
+    }
+
+    /** Asks for a few words. */
+    static void askWords(Activity activity, String title, String sentence, String now, String take, java.util.function.Consumer<String> then) {
+        android.widget.EditText line = new android.widget.EditText(activity);
+        line.setText(now);
+        line.setSelectAllOnFocus(true);
+        line.setSingleLine(true);
+        line.setTextColor(WHITE);
+        line.setTextSize(18);
+        line.setBackgroundTintList(ColorStateList.valueOf(GOLD));
+        line.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        line.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE | android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI);
+        line.setFilters(new android.text.InputFilter[] {new android.text.InputFilter.LengthFilter(30)});
+        line.setContentDescription(title);
+        Dialog dialog = ask(activity, title, sentence, line, new Answer(take, () -> then.accept(line.getText().toString())), new Answer("Cancel", null));
+        line.requestFocus();
+        dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+    }
+
+    private static Dialog ask(Activity activity, String title, String sentence, View extra, Answer... answers) {
         Dialog dialog = new Dialog(activity, R.style.Question);
         LinearLayout page = column(activity);
         int side = dp(activity, 24);
@@ -129,6 +151,9 @@ final class Ui {
         head.setTextSize(22);
         page.addView(head);
         page.addView(text(activity, sentence, 15, TEXT), wide(activity, 8));
+        if (extra != null) {
+            page.addView(extra, wide(activity, 8));
+        }
         Button first = null;
         for (Answer answer : answers) {
             Runnable press = () -> {

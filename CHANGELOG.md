@@ -1,5 +1,14 @@
 # Changes
 
+## 1.3.0
+
+Several saves, and a wider view on long screens. Your device builds the game again once after this update, which takes about 2 minutes on an AYN Thor. Your saves and settings stay.
+
+- **A new setting, Widescreen.** If your screen is longer than 16:9, as on most phones, the game now fills it and shows more of the track at the sides. Nothing on the track is stretched. The app finds out the shape of your screen by itself. To get the old picture back, switch Widescreen off in Settings
+- **Widescreen is new, and we haven't tried it on a real phone yet.** The pages at the very start are stretched, and the strip at the bottom of the menus ends just before the edges. If anything else looks wrong, please send us a screenshot
+- On a 16:9 screen, such as the AYN Thor's, the picture stays as it was
+- **Keep several saves.** Make a copy of your save to play around in, or start a new one. Choose which one to play, and rename, back up or delete the others. Each save has its own cheats, so a copy can have everything while your real one stays clean. Old backups still work
+
 ## 1.2.1
 
 You don't need to build the game again for this update. Your saves stay.

@@ -113,12 +113,17 @@ your own research into what works best on your device, and
   game suggests the right one for your device.
 - **A cooler device.** Limit the game to 30 or 40 frames per second to save the
   battery.
+- **A wider view on long screens.** If your screen is longer than 16:9, you see more of
+  the track at the sides, and nothing in a race is stretched. It's new, and we haven't
+  tried it on a real phone yet.
 - **The right driver.** The app marks the best one for this game, and you get it with
   one press.
 - **A menu over the game.** Change the picture, sound, controls and cheats while
   you play.
 - **Cheats.** Everything in the shop, money, hidden gold vehicles, all series and
   the game's own cheat codes, all as switches.
+- **Several saves.** Make a copy of your save to play around in, or start a new one.
+  Your real one stays as it is.
 - **Backups.** Save your progress to one file, then restore it here or on another
   device.
 - **Private.** There are no accounts and no tracking. The app only goes online to
@@ -168,11 +173,12 @@ Android 13).
 
 The free rides are all the same one, at Clearwater, with no frame rate limit and the
 recommended driver, StevenMXZ Turnip v27.0.0-R4. The built-in driver is about 15%
-slower. Other places run faster or slower.
+slower. Other places run faster or slower, and so do other vehicles: on a quad, version
+1.3.0 made 52 on Low and 46 on Medium.
 
-Menus and free ride have been played on the device. A whole race with saving has
-been played with the PC build of the same code. **Not tested on a device yet:** a
-whole race, career, long sessions, backups, split screen and system link.
+Free rides and a race have been played on the device, and several saves have been tried
+there too. **Not tested on a device yet:** a whole career, long sessions, restoring a
+backup, split screen and system link.
 
 The first time you ride on a track, some scenery takes about half a minute to fill
 in while its graphics are prepared. That can include rocks and barriers. It happens
@@ -189,6 +195,7 @@ once for each track, and again if you change the detail.
 | **Frame rate limit** | 30, 40, 60 or 120. A lower limit keeps the device cooler. |
 | **Detail** | 1, 2 or 4 times as many pixels as the console. |
 | **Trees and grass** | How far into the distance they're drawn. Lower is faster. |
+| **Widescreen** | Fills a screen longer than 16:9 and shows more of the track at the sides. |
 | **Cleaner edges** | Sharpens edges as the picture is enlarged. It makes almost no difference to speed. |
 | **Vivid colours** | A little more contrast and colour than on the console. |
 | **Graphics driver** | The built-in one, one you download in the app, or one from a file. The best one for this game is marked. |
@@ -211,7 +218,8 @@ The [user guide](docs/guide.md) covers the rest.
 
 They unlock when you open Single Player, and the game tells you when they have.
 **Everything except money is permanent**, because the game has no way to take it
-back. The app copies your save first. [Where to find each one](docs/guide.md#cheats)
+back. The app copies your save first. They only change the save you're playing, so you can
+use them in a copy. [Where to find each one](docs/guide.md#cheats)
 
 </details>
 

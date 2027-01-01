@@ -164,6 +164,7 @@ final class SupportPack {
         }
         // With what the player never touched, as the game gets it.
         text.append("\nWhat the game starts with\n");
+        line(text, "UNTAMED_SHAPE", prefs.shape());
         for (String option : prefs.arguments()) {
             if (!option.startsWith("--title.game_root")) {
                 text.append(option).append('\n');
